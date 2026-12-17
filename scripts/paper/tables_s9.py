@@ -277,8 +277,9 @@ def build_published(rows: list[dict], out: Path) -> int:
 #: The registered single runs of the focus-issue phase: (TeX label, registry model, blocked tag). F32 is
 #: ingested (scripts/paper/ingest_heldout.py, run heldout_F32, D-103); the demographics-only run of
 #: registration-v3 is ingested under ``registered_demographics_v3`` (D-104 item 4) once the organisers reply.
-HELDOUT_RUNS = (("Registered model (entry F32)", "registered_model_v2c", "S7.5"),
-                ("Age and sex only (entry F33)", "registered_demographics_v3", "S7.5b"))
+#: Row names are plain model names (author request 2026-12-17); entry IDs live in the caption and the text.
+HELDOUT_RUNS = (("SwissBeatsNet (ours)", "registered_model_v2c", "S7.5"),
+                ("Logistic regression (age, sex)", "registered_demographics_v3", "S7.5b"))
 
 
 def _heldout_cells(reg: Reg, model: str, tag: str) -> list[str]:
@@ -313,15 +314,15 @@ def build_heldout(rows: list[dict], out: Path) -> int:
 
     win, best = winner(ents), best_on(ents)
     body = [r"\multicolumn{8}{l}{\textit{2025 Challenge, ranked field (published)}} \\",
-            entry_row("Our CinC entry (2813)", OUR_MODEL if OUR_MODEL in ents else None),
-            entry_row(f"Winner ({tex(ents[win]['team'])})" if win else "Winner", win),
-            entry_row(f"Best ELSA-Brasil TPR@5\\% ({tex(ents[best]['team'])}, rank {ents[best]['rank']})"
-                      if best else "Best ELSA-Brasil TPR@5\\%", best)]
+            # plain names; ranks are given in the caption (author request 2026-12-17)
+            entry_row("SwissBeatsNet (ours)", OUR_MODEL if OUR_MODEL in ents else None),
+            entry_row(tex(ents[win]["team"]) if win else "Winner", win),
+            entry_row(tex(ents[best]["team"]) if best else "Best on ELSA-Brasil", best)]
     med = [f3ci(competitor_stat(reg, "median", "mean_score", None), "S9.competitors")]
     for _, _, key in COHORTS:
         med.append(f3ci(competitor_stat(reg, "median", "tpr_at_5", key), "S9.competitors"))
         med.append(f3ci(competitor_stat(reg, "median", "auroc", key), "S9.competitors"))
-    body.append(f"Median of {count(n_ranked, 'S9.competitors')} ranked entries & " + " & ".join(med) + r" \\")
+    body.append(f"Median of ranked entries & " + " & ".join(med) + r" \\")
     body.append(r"\midrule")
     body.append(r"\multicolumn{8}{l}{\textit{This study: registered single runs (focus-issue phase, unranked)}} \\")
     for label, model, tag in HELDOUT_RUNS:

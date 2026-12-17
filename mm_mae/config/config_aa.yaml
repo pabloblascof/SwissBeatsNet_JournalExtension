@@ -1,0 +1,77 @@
+defaults:
+  - base_config
+  - log: log
+  - model: mae_mmvm
+  - modelmodule: mae_mmvm_module
+  - encodermodule: vit_base_encoder_module
+  - decodermodule: vit_base_decoder_module
+  - textencodermodule: bert_encoder_module #biomed_bert, bert, bert_large available
+  - textdecodermodule: bert_decoder_module
+  - tokenizermodule: bert_tokenizer_module
+  - annealing: sigmoid
+  - annealingmodule: sigmoidmodule
+  - training: training_mae
+  - dataset: Mimic_cxr
+  - datamodule_train: MimicTrainDataModule
+  - datamodule_eval: MimicEvalDataModule
+  - datamodule_test: MimicTestDataModule
+  - transformmodule: transformmodule_mimic_folder_mae
+  - eval: MimicEval
+  - evalmodule: MimicMAEEvalModule
+  - offline_eval: MimicOfflineEval
+  - offline_evalmodule: mimic_ensemble_clf # mimic_frontal_clf, mimic_lateral_clf, mimic_ensemble_clf
+
+do_pretraining: True # True (default) to perform pretraining or False if you want to skip it
+do_offline_eval: True # True (default) if you want to perform the offline eval
+offline_eval:
+  ckpt_path: "/capstor/store/cscs/swissai/a02/health_mm_llm_shared/debug/mimic/shared_checkpoints/sonia_2/checkpoints/epoch=559-step=14000.ckpt"
+textencodermodule:
+  hidden_state_index: 8
+  freeze_all: True 
+eval:
+  logging_frequency_lr: 5
+  logging_frequency_plots: 5
+training:
+  batch_size: 64
+  base_lr: 1e-4
+  num_gpus: 1
+  num_nodes: 1
+  n_epochs: 2
+  n_epochs_warmup: 1
+  gradient_clipping: 1.0
+  
+log:
+  wandb_entity: ""
+  wandb_local_instance: False
+  wandb_offline: False
+  wandb_group: "DEBUG"
+  wandb_project_name: "MIMIC_DEBUG"
+  dir_logs: "data/logs"
+dataset:
+  dir_data: "/capstor/store/cscs/swissai/a02/health_mm_llm_shared/debug/mimic/files256"
+  dir_cache: "/capstor/store/cscs/swissai/a02/health_mm_llm_shared/debug/mimic/cache"
+  metadata_text: "/capstor/store/cscs/swissai/a02/health_mm_llm_shared/debug/mimic/mimic_cxr_sectioned_with_concat.csv"
+  type: "folder"
+  reduced_dataset: True
+  num_train_sample: 1000
+  studies_policy: "all_combi_no_missing"
+  num_workers: 64
+  modality_names: ["frontal", "lateral", "impression"]
+transformmodule:
+  normalize: True
+  jitter: True
+  rotation: True
+  horizontal_flip: True
+  resize_crop: True
+model:
+  patch_size: 16
+  regularization_metric: "mse"
+  use_latent_heads: True
+  share_weights: True #Vision mods
+  share_weights_text: True # Text mods
+  mask_ratio: 0.90
+annealing:
+  final_beta: 1.0
+tokenizermodule:
+  max_len: 300
+  mlm_probability: 0.9

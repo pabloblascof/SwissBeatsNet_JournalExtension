@@ -1,0 +1,27 @@
+defaults:
+  - base_config
+  - log: log
+  - model: mae_independent
+  - modelmodule: mae_independent_module
+  - encodermodule: vit_tiny_encoder_module
+  - decodermodule: vit_tiny_decoder_module
+  - annealingmodule: sigmoid
+  - training: training_mae
+  - dataset: PMtranslated50
+  - datamodule_train: PMTrainDataModule
+  - datamodule_eval: PMEvalDataModule
+  - datamodule_test: PMTestDataModule
+  - eval: PMEvalMAE
+  - evalmodule: PMsharedEvalMAEModule
+
+eval:
+  logging_frequency_lr: 50
+  logging_frequency_plots: 50
+training:
+  batch_size: 256
+  base_lr: 1e-3
+log:
+  wandb_entity: ""
+  dir_logs: "data/mm_mae/PolyMNIST"
+model:
+  patch_size: 4

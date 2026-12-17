@@ -7,7 +7,7 @@
   ``{}``: nothing is drawn for it.
 * Entry 2813's published scores: rows of task ``external_published`` whose notes name ``submission=2813``
   (D-044/D-045).
-* Registered thresholds: parsed from ``docs/journal/REGISTRATION_v2.md`` section 7 (P-1's AUROC bound, P-2's
+* Registered thresholds: parsed from ``docs/registrations/REGISTRATION_v2.md`` section 7 (P-1's AUROC bound, P-2's
   per-cohort and mean tolerances), never typed here.
 
 Single runs carry no interval (the organisers return one value per cohort).
@@ -23,7 +23,7 @@ from typing import Optional
 from src.eval import registry as R
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-REGISTRATION_V2 = REPO_ROOT / "docs" / "journal" / "REGISTRATION_v2.md"
+REGISTRATION_V2 = REPO_ROOT / "docs" / "registrations" / "REGISTRATION_v2.md"
 
 F32_MODEL, F32_RUN = "registered_model_v2c", "heldout_F32"
 DEMOGRAPHICS_MODEL = "registered_demographics_v3"

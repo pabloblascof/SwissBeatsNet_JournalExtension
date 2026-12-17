@@ -709,12 +709,12 @@ def test_phenotype_main_is_the_duration_aware_six_label_subset(registry, tmp_pat
     assert m_cells[gap] == build.NOT_MEASURED
     # documented comparators without a run keep blocked cells; nothing is invented
     assert report["phenotype_main"].blocked == main.count(build.BLOCKED)
-    assert "Released ST-MEM encoder" in main and "Supervised 1D ResNet" in main
+    assert "ST-MEM" in main and "ResNet-1D" in main  # plain model names (author request 2026-12-17)
     # the non-ECG reference and every documented ECG-based family are rows of the main table (review V-01):
     # the text says "every ECG-based model family" shows the gap, so the reader must see the model that has none
     for key in ("baseline_demographics", "baseline_classical_gbm", "baseline_demographics_plus_labels"):
         assert build.BASELINE_MODELS[key] in build.PHENOTYPE_MAIN_ROWS
-    assert "Age and sex only (logistic)" in build.PHENOTYPE_MAIN_ROWS.values()
+    assert "LR (age, sex)" in build.PHENOTYPE_MAIN_ROWS.values()
 
 
 def test_phenotype_main_gap_cell_is_fold_clustered(tmp_path):

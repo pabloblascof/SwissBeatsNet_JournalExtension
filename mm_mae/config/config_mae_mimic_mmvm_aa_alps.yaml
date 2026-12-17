@@ -1,0 +1,73 @@
+defaults:
+  - base_config
+  - log: log
+  - model: mae_mmvm
+  - modelmodule: mae_mmvm_module
+  - encodermodule: vit_base_encoder_module
+  - decodermodule: vit_base_decoder_module
+  - textencodermodule: bert_encoder_module #biomed_bert available
+  - textdecodermodule: bert_decoder_module
+  - tokenizermodule: bert_tokenizer_module
+  - annealing: sigmoid
+  - annealingmodule: sigmoidmodule
+  - training: training_mae
+  - dataset: Mimic_cxr
+  - datamodule_train: MimicTrainDataModule
+  - datamodule_eval: MimicEvalDataModule
+  - datamodule_test: MimicTestDataModule
+  - transformmodule: transformmodule_mimic_folder_mae
+  - eval: MimicEval
+  - evalmodule: MimicMAEEvalModule
+  - override hydra/launcher: clariden
+  - _self_
+
+eval:
+  logging_frequency_lr: 50
+  logging_frequency_plots: 50
+training:
+  batch_size: 64
+  base_lr: 1.5e-4
+  num_gpus: 4
+  num_nodes: 8
+  n_epochs: 1000
+  n_epochs_warmup: 100
+  gradient_clipping: 1.0
+log:
+  wandb_entity: ""
+  wandb_local_instance: False
+  wandb_offline: False
+  wandb_group: "24"
+  wandb_project_name: "mm_mae_mimic"
+  dir_logs: "data/mmvm/logs"
+dataset:
+  dir_data: "/capstor/store/cscs/swissai/a02/health_mm_llm_shared/debug/mimic/files256"
+  dir_cache: "/capstor/store/cscs/swissai/a02/health_mm_llm_shared/debug/mimic/cache"
+  metadata_text: "/capstor/store/cscs/swissai/a02/health_mm_llm_shared/debug/mimic/mimic_translation_dataset.csv"
+  type: "folder"
+  reduced_dataset: False
+  studies_policy: "all_combi_no_missing"
+  num_workers: 16
+  modality_names:
+    - "frontal"
+    - "lateral"
+    - "impression"
+model:
+  patch_size: 16
+  regularization_metric: "mse"
+  use_latent_heads: False
+  regularize_cls_token: False
+  share_weights: True
+  share_weights_text: True # Text mods
+  mask_ratio: 0.90
+annealing:
+  final_beta: 1.0
+tokenizermodule:
+  max_len: 300 #10  # Set max_len here
+transformmodule:
+  normalize: True
+  resize_crop: True
+hydra:
+  job:
+    chdir: true  # Ensures the script runs in the correct working directory
+  sweep:
+    dir: "data/mmvm/mm_mae/outputs/${hydra.job.name}/${now:%Y-%m-%d_%H-%M-%S}"

@@ -21,6 +21,38 @@ from scripts.paper.figs import fig_shift as SH
 NAME = "fig_acquisition"
 
 
+def panel_notch_dumbbell(ax, R, used: set[str]) -> None:
+    """Panel (c), simplified (author request 2026-12-17): per comparison, one horizontal line per model from its
+    AUROC on the original records (filled marker) to its AUROC after the 120 Hz notch (open marker). No arrows,
+    no whiskers; the per-run ranges stay in the registry and the caption's source list."""
+    import numpy as np
+
+    rows = SH.notch_rows(R, used)
+    yf = SH._rows_axis(ax, [r[1] for r in rows], len(rows))
+    ax.axhline(yf[2] - 0.5, color=fs.INK_2, linewidth=0.5, zorder=0)
+    offs = np.linspace(0.24, -0.24, len(SH.ENCODERS))
+    for y, (key, _) in zip(yf, rows):
+        for j, (mkey, models) in enumerate(SH.ENCODERS):
+            st = fs.internal_style(mkey)
+            pts = {}
+            for v in (SH.NOTCH_BEFORE, SH.NOTCH_AFTER):
+                p = R.pooled(f"notch.{v}.{key}", "auroc", models=models, split_prefix="outer_fold_")
+                if p is not None:
+                    used.add(f"notch.{v}.{key} (auroc; 5 folds x 3 head seeds)")
+                    pts[v] = p["mean"]
+            yy = y + offs[j]
+            if len(pts) == 2:
+                ax.plot([pts[SH.NOTCH_BEFORE], pts[SH.NOTCH_AFTER]], [yy, yy], color=st.colour, linewidth=1.0,
+                        solid_capstyle="butt", zorder=2)
+            for v, x in pts.items():
+                ax.plot([x], [yy], zorder=3, **st.marker_kw(4.2, filled=v == SH.NOTCH_BEFORE))
+    ax.set_xlim(0.35, 1.02)
+    ax.set_xlabel("AUROC of the Chagas score, 10.2 s records")
+    fs.reference_line(ax, 0.5, orientation="v")
+    SH.chance_label(ax)
+    fs.grid(ax, "x")
+
+
 def build(out_dir: Path) -> list[Path]:
     out_dir = Path(out_dir)
     R = C.ShiftRows()
@@ -36,7 +68,7 @@ def build(out_dir: Path) -> list[Path]:
                handletextpad=0.3, title="Signal summaries (first row) and frozen encoder features (second row)",
                title_fontsize=fs.FONT_SIZES["small"])
     SH.panel_acquisition(ax_b, R, used)
-    SH.panel_notch(ax_c, R, used)
+    panel_notch_dumbbell(ax_c, R, used)
     ax_c.legend(handles=SH.notch_handles(), loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2,
                 borderaxespad=0.2, handletextpad=0.3)
     fs.panel_label(ax_a, "a", x=0.0)
@@ -46,10 +78,11 @@ def build(out_dir: Path) -> list[Path]:
     caption = (
         "Acquisition carries the label. (a) Area under the receiver operating characteristic curve (AUROC) of a "
         "two-group probe, from signal summaries (whiskers: "
-        f"{fs.INTERVALS['probe_bootstrap']}) or frozen encoder features (whiskers, also in (c): "
+        f"{fs.INTERVALS['probe_bootstrap']}) or frozen encoder features (whiskers: "
         f"{fs.INTERVALS['range']}). (b) Label AUROC of acquisition-only scores; 95% bootstrap intervals narrower "
         "than the markers. (c) AUROC of the models' scores, records with against without a strong 120 Hz line, "
-        "and SaMi-Trop against CODE-15% negatives, before (filled) and after (open) notching the line.")
+        "and SaMi-Trop against CODE-15% negatives: each line runs from the original records (filled) to the same "
+        "records after notching the line (open), mean of 15 runs.")
     paths.append(fs.write_caption(
         NAME, caption, sources=["registry S9.shift rows: " + "; ".join(sorted(used))] + SH.SOURCES_COMMON,
         out_dir=out_dir,

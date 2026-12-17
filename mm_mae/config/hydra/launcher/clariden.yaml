@@ -1,0 +1,34 @@
+defaults:
+  - submitit_slurm
+
+# @package hydra.launcher
+submitit_folder: ${hydra.sweep.dir}/.submitit/%j
+timeout_min: 30
+cpus_per_task: 72
+gpus_per_node: ${training.num_gpus}
+tasks_per_node: 4
+mem_gb: null
+nodes: ${training.num_nodes}
+name: ${hydra.job.name}
+_target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
+partition: null
+qos: null
+comment: null
+constraint: null
+exclude: null
+gres: null
+cpus_per_gpu: null
+gpus_per_task: null
+mem_per_gpu: null
+mem_per_cpu: null
+account: null
+signal_delay_s: 120
+max_num_timeout: 0
+array_parallelism: 256
+setup:
+  - "source data/vlm_mmmae/vlm_mmmae-venv/bin/activate"  # Ensure the correct Python env is used
+additional_parameters: 
+  account: "a-a02"
+  environment: "vlm_mmmae-pytorch"
+  chdir: "data/vlm_mmmae/mm_mae"
+  container-workdir: "data/vlm_mmmae/mm_mae"

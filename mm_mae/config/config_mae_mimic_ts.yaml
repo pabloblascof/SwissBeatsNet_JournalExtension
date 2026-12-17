@@ -1,0 +1,39 @@
+defaults:
+  - base_config
+  - log: log
+  - model: mae_mmvm
+  - modelmodule: mae_mmvm_module
+  - encodermodule: vit_tiny_encoder_module
+  - decodermodule: vit_tiny_decoder_module
+  - training: training_mae
+  - dataset: Mimic_cxr
+  - datamodule_train: MimicTrainDataModule
+  - datamodule_eval: MimicEvalDataModule
+  - datamodule_test: MimicTestDataModule
+  - eval: MimicEval
+  - evalmodule: MimicMAEEvalModule
+  - _self_
+
+eval:
+  logging_frequency_lr: 1
+  logging_frequency_plots: 1
+training:
+  batch_size: 32
+  base_lr: 5e-3
+  num_gpus: 4
+log:
+  wandb_entity: ""
+  dir_logs: "data/Group/suttetho/multimodality/experiments/mmmae/logs/mimic_cxr"
+dataset:
+  dir_data: "data/data/mimic-cxr/files256"
+  dir_cache: "data/data/mimic-cxr/cache"
+  dir_images: "data/data/mimic-cxr/files256"
+  type: "folder"
+  reduced_dataset: True
+model:
+  #beta: 1.0
+  # use_latent_heads: True
+  # regularize_cls_token: False
+  patch_size: 16
+  beta_annealing: "cos"
+  # n_epochs_beta_annealing: 500

@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-REGISTRATION = REPO / "docs" / "journal" / "REGISTRATION_v2.md"
+REGISTRATION = REPO / "docs" / "registrations" / "REGISTRATION_v2.md"
 SUPPLEMENT = REPO / "paper" / "supplement.tex"
 MACROS = REPO / "paper" / "tables" / "macros.tex"
 

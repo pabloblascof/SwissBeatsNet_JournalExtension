@@ -990,17 +990,18 @@ def build_phenotype_table(ready: dict, out: Path) -> int:
 PHENOTYPE_MAIN_FRAME = "L2_"
 PHENOTYPE_MAIN_DEFINITION = ("P2", "six-label")
 PHENOTYPE_MAIN_ROWS: dict[str, str] = {
-    REGISTERED_LABEL: "Registered model (fold-wise encoders)",
-    ANCHOR_LABEL: "CinC encoder (entry 2813)",
+    # plain model names (author request 2026-12-17): the paper's three defined names, then conventional names
+    REGISTERED_LABEL: "SwissBeatsNet",
+    ANCHOR_LABEL: "CinC encoder",
     JOURNAL_LABEL: "In-domain pretraining",
-    BASELINE_MODELS["baseline_resnet1d"]: "Supervised 1D ResNet",
-    BASELINE_MODELS["baseline_jidling_ref"]: "Jidling et al.\\ reference code, as run",
-    FOUNDATION_MODELS["stmem_offshelf"]: "Released ST-MEM encoder",
-    BASELINE_MODELS["baseline_classical_gbm"]: "Gradient boosting on signal features",
-    BASELINE_MODELS["baseline_demographics_plus_labels"]: "Age, sex and the six labels (logistic)",
+    BASELINE_MODELS["baseline_resnet1d"]: "ResNet-1D",
+    BASELINE_MODELS["baseline_jidling_ref"]: "Jidling et al.",
+    FOUNDATION_MODELS["stmem_offshelf"]: "ST-MEM",
+    BASELINE_MODELS["baseline_classical_gbm"]: "Gradient boosting",
+    BASELINE_MODELS["baseline_demographics_plus_labels"]: "LR (age, sex, labels)",
     # The non-ECG reference (review 2026-11-13, V-01): the text says "every ECG-based model family" shows the gap;
     # this row shows the model that reads no ECG and has none.
-    BASELINE_MODELS["baseline_demographics"]: "Age and sex only (logistic)",
+    BASELINE_MODELS["baseline_demographics"]: "LR (age, sex)",
 }
 #: Folds a fold-clustered interval needs (t on n_folds - 1 degrees of freedom).
 MIN_CLUSTER_FOLDS = 2

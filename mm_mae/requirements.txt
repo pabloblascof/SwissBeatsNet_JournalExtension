@@ -1,0 +1,9 @@
+lightning==2.1.3
+transformers==4.37.2
+hydra-core
+timm
+scikit-learn
+numpy
+pandas
+matplotlib
+wandb

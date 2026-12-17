@@ -1,0 +1,10 @@
+this is my understanding of the config section of the mm_mae repo
+
+the main config i.e. the sort of entry point that the main training file (main_mm_mae.py in out project) loads using the hydra decorator is one of the yml files (in mm_mae/config)
+that is being passed as the "--config-name" argument to the invocation of the main training file
+
+this main config file uses a few sub config files which are listed under "defaults"
+the rest of the main config file is overwrites of specific parameters of these sub config files (e.g. we are overwriting dataset.num_workers in the main config file)
+
+the sub config files are python files (not yml files) that live in the folders in mm_mae/config (e.g. the dataset sub config files live in mm_mae/config/data)
+the matching between the strings in main_config.defaults (e.g. "defaults.dataset: x") to the actual sub config classes is done using cs.store statements (e.g. cs.store(name=x, node=y))

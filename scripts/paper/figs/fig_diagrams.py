@@ -107,7 +107,7 @@ DIAGRAMS: tuple[Diagram, ...] = (
         "reads each lead's CLS (left SEP) token, 12 per-lead MLP heads give 12 logits, and their mean is the "
         "score. Badges mark what differs from the CinC entry 2813, whose encoder has the same architecture and "
         "objective but an unresolved pretraining corpus (D-047). Corpora carry their fixed markers.",
-        ("docs/journal/REGISTRATION_v2.md section 2 (manifest of model_v2c)",
+        ("docs/registrations/REGISTRATION_v2.md section 2 (manifest of model_v2c)",
          "configs/own_encoder/m_mse.yaml, configs/own_encoder/final_mc_mse.yaml, configs/anchor_rebaseline.yaml",
          "src/container/journal_model.py (ANCHOR_ENCODER_ARCH, ANCHOR_PREPROC, encode, EnsembleHead), "
          "src/container/input_guard.py, team/data.py (load_and_process_signal, team_process)",
@@ -166,14 +166,14 @@ DIAGRAMS: tuple[Diagram, ...] = (
          "src/run.py (plan_rows, inner_eval_fold, assert_no_leakage); src/objectives/pretrain_full.py "
          "(plan_signal_cache_rows: val_inner_fold 3)",
          "docs/journal/S4C_IMPROVE.md section 3 and amendments A2, C1, D1; docs/paper_handoff/04 section 2",
-         "docs/journal/REGISTRATION_v2.md sections 1, 5, 6 (mode (c), C1/C2); DECISIONS D-011, D-021, D-059, "
+         "docs/registrations/REGISTRATION_v2.md sections 1, 5, 6 (mode (c), C1/C2); DECISIONS D-011, D-021, D-059, "
          "D-067, D-084, D-087, D-091, D-092, D-094"),
         notes="Fold-k encoders (in-domain pretraining and the registered model's fold-wise encoders) are "
               "pretrained on the pool minus inner fold 3 (run.json n_train_rows equals the registered "
               "n_records_pretrain_f<k>). The CinC head recipe has no selection and is fitted on the whole pool for "
               "reporting runs. The registered model's all-data fit and its head saw every training record; "
               "their only held-out evaluation is the single run, which is a human action "
-              "(docs/journal/REGISTRATION_v2.md section 5; docs/journal/AUTHOR_ACTIONS.md).",
+              "(docs/registrations/REGISTRATION_v2.md section 5; docs/journal/AUTHOR_ACTIONS.md).",
     ),
     Diagram(
         "s4c_flow",

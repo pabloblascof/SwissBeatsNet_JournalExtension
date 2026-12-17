@@ -58,6 +58,8 @@ class Macro:
             return f"{v:.3f}"
         if self.kind == "s3":
             return ("\\ensuremath{+}" if v >= 0 else "\\ensuremath{-}") + f"{abs(v):.3f}"
+        if self.kind == "f2":  # literature values at the precision the source prints
+            return f"{v:.2f}"
         if self.kind == "f1":
             return f"{v:.1f}"
         if self.kind == "pct":
@@ -153,6 +155,7 @@ def compute(rows: list[dict]) -> list[Macro]:
         "REDS-II / tpr_at_5 (external_test - external_validation)", pubsrc, "external row")
     heldout_macros(reg, ours, add)
     demographics_heldout_macros(reg, ents, add)
+    literature_macros(reg, add)
     win, best = T.winner(ents), T.best_on(ents)
     w = ents.get(win, {"scores": {}}) if win else {"scores": {}}
     b = ents.get(best, {"scores": {}}) if best else {"scores": {}}
@@ -162,6 +165,13 @@ def compute(rows: list[dict]) -> list[Macro]:
         "row", "ELSA-Brasil / tpr_at_5", pubsrc)
     add("winnerAurocElsa", w["scores"].get(("ELSA-Brasil", "auroc")), "f3", "The winning entry's ELSA-Brasil AUROC",
         "row", "ELSA-Brasil / auroc", pubsrc)
+    add("ourRank", ours.get("rank"), "int", "2813's published rank among ranked entries", "row", "rank (notes)",
+        pubsrc, "external row")
+    add("winnerRank", w.get("rank"), "int", "The winning entry's published rank", "row", "rank (notes)", pubsrc,
+        "external row")
+    add("bestElsaRank", b.get("rank"), "int",
+        "Published rank of the entry with the highest ELSA-Brasil TPR@5%", "row", "rank (notes)", pubsrc,
+        "external row")
     add("bestElsaTpr", b["scores"].get(("ELSA-Brasil", "tpr_at_5")), "f3",
         "Highest ELSA-Brasil TPR@5% among ranked entries (tables_s9.best_on)", "max over rows",
         "ELSA-Brasil / tpr_at_5", pubsrc)
@@ -573,6 +583,36 @@ def heldout_macros(reg: T.Reg, ours: dict, add) -> None:
 
 #: The second registered entry (S7.5b, registration-v3): the age-and-sex model, focus-issue entry F33.
 DEMO_MODEL, DEMO_RUN = "registered_demographics_v3", "heldout_F33"
+
+
+#: Published AUROCs cited in the supplement (task=literature rows; author decision 2026-12-17: a sentence, not a
+#: figure). (macro, registry model, eval_set, format at the source's printed precision, definition).
+LITERATURE = (
+    ("litJidlingRedsAll", "lit_jidling2023_all", "REDS-II", "f2", "Jidling et al. 2023, REDS-II, all seropositives"),
+    ("litJidlingRedsCcc", "lit_jidling2023_ccc", "REDS-II", "f2", "Jidling et al. 2023, REDS-II, CCC as positives"),
+    ("litJidlingElsaAll", "lit_jidling2023_all", "ELSA-Brasil", "f2",
+     "Jidling et al. 2023, ELSA-Brasil, all seropositives"),
+    ("litJidlingElsaCcc", "lit_jidling2023_ccc", "ELSA-Brasil", "f2",
+     "Jidling et al. 2023, ELSA-Brasil, CCC as positives"),
+    ("litRibeiroMajor", "lit_ribeiro2026_ecgepi", "primary_care_major_abnormalities", "f3",
+     "Ribeiro et al. 2026, major ECG abnormalities"),
+    ("litRibeiroMinor", "lit_ribeiro2026_ecgepi", "primary_care_minor_abnormalities", "f3",
+     "Ribeiro et al. 2026, minor ECG abnormalities"),
+    ("litRibeiroNormal", "lit_ribeiro2026_ecgepi", "primary_care_normal_ecg", "f3",
+     "Ribeiro et al. 2026, normal ECG"),
+    ("litPoteruchaHospital", "lit_poterucha2026", "hospital_cohort", "f2", "Poterucha et al. 2026, hospital cohort"),
+    ("litPoteruchaCommunity", "lit_poterucha2026", "PREVUE-VALVE_community", "f2",
+     "Poterucha et al. 2026, community cohort"),
+    ("litPoteruchaAbnormal", "lit_poterucha2026", "PREVUE-VALVE_abnormal_ecg", "f2",
+     "Poterucha et al. 2026, community abnormal-ECG subgroup"),
+)
+
+
+def literature_macros(reg: T.Reg, add) -> None:
+    """Published AUROCs of other groups (task=literature rows), printed at the source's precision."""
+    for name, model, es, kind, defin in LITERATURE:
+        add(name, reg.value(es, "auroc", model=model, split="published"), kind, f"Published AUROC: {defin}", "row",
+            f"{es} / auroc (model {model}, split published)", "registry task=literature rows", "literature row")
 
 
 def demographics_heldout_macros(reg: T.Reg, ents: dict, add) -> None:

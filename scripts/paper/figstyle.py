@@ -488,7 +488,7 @@ _FACES = ("NimbusSans-Regular", "NimbusSans-Bold", "NimbusSans-Italic", "NimbusS
 _FONTS_READY: list[bool] = []
 
 
-def _otf_to_ttf(src: Path, dst: Path) -> None:
+def _otf_to_ttf(src: Path, dst: Path, family: str = FONT_FAMILY) -> None:
     """Convert a CFF-flavoured OpenType face to TrueType outlines (fontTools' otf2ttf recipe), family renamed."""
     from fontTools.pens.cu2quPen import Cu2QuPen
     from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -526,10 +526,10 @@ def _otf_to_ttf(src: Path, dst: Path) -> None:
     post.formatType, post.extraNames, post.mapping, post.glyphOrder = 2.0, [], {}, order
     font.sfntVersion = "\000\001\000\000"
     style = src.stem.split("-")[-1]
-    full = f"{FONT_FAMILY} {style}" if style != "Regular" else FONT_FAMILY
+    full = f"{family} {style}" if style.lower() != "regular" else family
     for rec in font["name"].names:
         if rec.nameID in (1, 16):
-            rec.string = FONT_FAMILY
+            rec.string = family
         elif rec.nameID == 4:
             rec.string = full
     tmp = dst.with_suffix(f".{os.getpid()}.tmp")
@@ -567,6 +567,41 @@ def ensure_fonts() -> bool:
         if not any(Path(f.fname) == dst for f in font_manager.fontManager.ttflist):
             font_manager.fontManager.addfont(str(dst))
     _FONTS_READY.append(True)
+    return True
+
+
+#: Serif family for figures that sit in the text like a diagram (Figure 1): Latin Modern Roman, the face of the
+#: compiled paper (LaTeX's default), converted to TrueType like Nimbus Sans.
+SERIF_FAMILY = "SBN Latin Modern Roman"
+LM_DIRS = (Path("/usr/share/texmf/fonts/opentype/public/lm"),
+           Path("/usr/share/texlive/texmf-dist/fonts/opentype/public/lm"))
+_SERIF_FACES = ("lmroman10-regular", "lmroman10-bold", "lmroman10-italic")
+_SERIF_READY: list[bool] = []
+
+
+def ensure_serif_fonts() -> bool:
+    """Make :data:`SERIF_FAMILY` available to matplotlib; idempotent. ``False`` (with a warning) if Latin Modern
+    is not installed: the figure then falls back to matplotlib's generic serif and is not fit for submission."""
+    if _SERIF_READY:
+        return _SERIF_READY[0]
+    import warnings
+
+    from matplotlib import font_manager
+
+    src_dir = next((d for d in LM_DIRS if (d / f"{_SERIF_FACES[0]}.otf").exists()), None)
+    if src_dir is None:
+        warnings.warn("Latin Modern (lm) not found: serif figure text falls back to another face")
+        _SERIF_READY.append(False)
+        return False
+    out = Path(matplotlib.get_cachedir()) / "sbn_fonts"
+    out.mkdir(parents=True, exist_ok=True)
+    for face in _SERIF_FACES:
+        src, dst = src_dir / f"{face}.otf", out / f"{face}.ttf"
+        if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+            _otf_to_ttf(src, dst, SERIF_FAMILY)
+        if not any(Path(f.fname) == dst for f in font_manager.fontManager.ttflist):
+            font_manager.fontManager.addfont(str(dst))
+    _SERIF_READY.append(True)
     return True
 
 

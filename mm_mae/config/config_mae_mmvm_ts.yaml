@@ -1,0 +1,22 @@
+defaults:
+    - base_config
+    - log: log
+    - eval: eval
+    - model: mae_mmvm
+    - training: training
+    - dataset: PMtranslated75
+
+training:
+    batch_size: 128
+    base_lr: 5e-3
+log:
+  downstream_logging_frequency: 10
+  img_plotting_frequency: 10
+  debug: False
+model:
+  beta: 1.0
+  use_latent_heads: True
+  regularize_cls_token: False
+
+
+

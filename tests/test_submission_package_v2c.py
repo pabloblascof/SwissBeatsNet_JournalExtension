@@ -51,7 +51,7 @@ def test_dockerfile_carries_registration_section_5_after_them():
 
 
 def test_section_5_lines_are_the_registered_ones():
-    reg = (REPO / "docs" / "journal" / "REGISTRATION_v2.md").read_text()
+    reg = (REPO / "docs" / "registrations" / "REGISTRATION_v2.md").read_text()
     sec5 = reg[reg.index("## 5."):reg.index("## 6.")]
     flat = re.sub(r"\\\n\s*", "", sec5)
     for line in SECTION_5:

@@ -213,7 +213,8 @@ def read(path: Path | None = None) -> Iterator[dict[str, Any]]:
 #: a caller asks for them (``paper_ready(..., include_external=True)``) and never
 #: pool with internal runs (their ``objective`` is ``external_published`` or the
 #: split names the external cohort run).
-EXTERNAL_TASKS = ("external_published", "S7.5")
+#: "literature": published values of other groups, cited with their source (author decision 2026-12-17, D-108).
+EXTERNAL_TASKS = ("external_published", "S7.5", "literature")
 
 
 def is_external(row: dict[str, Any]) -> bool:

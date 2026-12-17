@@ -42,7 +42,7 @@ training:
   gradient_clipping: 1.0
   strategy: "auto"  # need to use "ddp_find_unused_parameters_true" when running downstream training in multi-gpu mode
 log:
-  wandb_entity: "lucaserlacher"
+  wandb_entity: ""
   wandb_local_instance: False
   wandb_offline: False
   wandb_group: "chagas"

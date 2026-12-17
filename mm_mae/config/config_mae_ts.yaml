@@ -1,0 +1,31 @@
+defaults:
+  - base_config
+  - log: log
+  - model: mae_mmvm
+  - modelmodule: mae_mmvm_module
+  - encodermodule: encoder_module_mae
+  - decodermodule: decoder_module_mae
+  - training: training_mae
+  - dataset: PMtranslated50ms
+  - datamodule_train: PMTrainDataModule
+  - datamodule_eval: PMEvalDataModule
+  - datamodule_test: PMTestDataModule
+  - eval: PMEvalMAE
+  - evalmodule: PMMSEvalMAEModule
+
+eval:
+  logging_frequency_lr: 1
+  logging_frequency_plots: 1
+training:
+  batch_size: 128
+  base_lr: 5e-3
+log:
+  wandb_entity: ""
+  dir_logs: "data/mm_mae/PolyMNIST"
+model:
+  #beta: 1.0
+  # use_latent_heads: True
+  # regularize_cls_token: False
+  patch_size: 4
+  beta_annealing: "sigmoid"
+  # n_epochs_beta_annealing: 500

@@ -1,0 +1,45 @@
+defaults:
+  - base_config
+  - log: log
+  - model: mae_mmvm
+  - modelmodule: mae_mmvm_module
+  - encodermodule: vit_tiny_encoder_module
+  - decodermodule: vit_tiny_decoder_module
+  - annealing: sigmoid
+  - annealingmodule: sigmoidmodule
+  - training: training_mae
+  - dataset: PMtranslated50
+  - datamodule_train: PMTrainDataModule
+  - datamodule_eval: PMEvalDataModule
+  - datamodule_test: PMTestDataModule
+  - transformmodule: transformmodule_pm
+  - eval: PMEvalMAE
+  - evalmodule: PMsharedEvalMAEModule
+
+eval:
+  validation_every_n_epochs: 1
+  logging_frequency_lr: 1
+  logging_frequency_plots: 1
+training:
+  batch_size: 128
+  base_lr: 1.5e-4
+  n_epochs: 1000
+  n_epochs_warmup: 100
+log:
+  wandb_entity: ""
+  dir_logs: "data/mm_mae/PolyMNIST"
+  wandb_offline: False
+  wandb_local_instance: False
+  wandb_group: "mm_mae_polymnist"
+  wandb_project_name: "pm_202503"
+model:
+  use_latent_heads: False
+  regularize_cls_token: False
+  regularization_metric: "mse"
+  patch_size: 4
+  share_weights: False
+dataset:
+  num_workers: 4
+  missing_ratio: 0.0
+annealing:
+  final_beta: 1.0

@@ -22,7 +22,7 @@ from config.eval.EvalConfig import EvalModuleConfig
 @dataclass
 class LogConfig:
     # wandb
-    wandb_entity: str = "agostini335"
+    wandb_entity: str = ""
     # mv_mimic_mps, mv_mimic_scicore
     wandb_group: str = "mm_mae_polymnist"
     wandb_run_name: str = ""

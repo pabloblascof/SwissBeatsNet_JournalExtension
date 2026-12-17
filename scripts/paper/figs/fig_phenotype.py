@@ -33,10 +33,10 @@ FAMILY_ROWS = (
     ("registered", "Registered\nmodel", "e1"),
     ("anchor", "CinC\nencoder", "anchor"),
     ("journal", "In-domain\npretraining", "arm_c"),
-    ("stmem_offshelf", "ST-MEM,\noff the shelf", "baseline"),
-    ("baseline_resnet1d", "Supervised\n1D ResNet", "baseline"),
-    ("baseline_jidling_ref", "Jidling et al.\ncode", "baseline"),
-    ("baseline_demographics_plus_labels", "Age, sex and\nsix labels", "baseline"),
+    ("stmem_offshelf", "ST-MEM", "baseline"),
+    ("baseline_resnet1d", "ResNet-1D", "baseline"),
+    ("baseline_jidling_ref", "Jidling et al.", "baseline"),
+    ("baseline_demographics_plus_labels", "Logistic regression\n(age, sex,\nECG labels)", "baseline"),
 )
 
 

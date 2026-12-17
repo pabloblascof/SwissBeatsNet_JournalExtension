@@ -27,8 +27,12 @@ from src.compass import duration as DUR
 
 NAME = "fig_design"
 W, HGT = 15.0, 7.9  # cm; the axes are drawn in cm
-LINE = 0.37  # cm between text lines at 8 pt
-HEAD = 9.0  # pt: column headings, above the 8 pt box titles (figure review DES-6)
+LINE = 0.38  # cm between text lines at 8.5 pt
+HEAD = 9.0  # pt: column headings (bold), above the 8.5 pt box text
+BODY = 8.5  # pt: box text
+#: Figure 1 is set in the paper's own face (Latin Modern Roman), upright and in ink, so that it reads as part of
+#: the typeset page (author request 2026-12-17).
+FONT = fs.SERIF_FAMILY if fs.ensure_serif_fonts() else "serif"
 
 #: (cohort, line 2, line 3): design facts of the corpora we hold (Challenge data description, 02_DATA section 2).
 TRAINING = (
@@ -52,8 +56,9 @@ def _box(ax, x, y_top, w, h, *, dashed: bool = False, lw: float = 0.6, fc: str =
 
 
 def _text(ax, x, y, s, *, weight="normal", color=fs.INK, ha="left", va="top", style="normal", size=None):
-    ax.text(x, y, s, ha=ha, va=va, fontsize=size or fs.FONT_SIZES["small"], fontweight=weight, color=color,
-            fontstyle=style, linespacing=1.15, zorder=3)
+    # colour and style are accepted for the callers' sake but text is always upright and in ink (author request)
+    ax.text(x, y, s, ha=ha, va=va, fontsize=size or BODY, fontweight=weight, color=fs.INK,
+            fontstyle="normal", family=FONT, linespacing=1.15, zorder=3)
 
 
 def _arrow(ax, p0, p1, *, label: str | None = None, label_xy=None):
@@ -87,6 +92,8 @@ def build(out_dir: Path) -> list[Path]:
     out_dir = Path(out_dir)
     demo = H.demographics()
     fig = fs.new_figure("double", HGT)[0]
+    import matplotlib
+    matplotlib.rcParams.update({"mathtext.fontset": "cm"})  # LaTeX math glyphs beside Latin Modern text
     fig.set_layout_engine("none")
     fig.clf()
     ax = fig.add_axes((0, 0, 1, 1))
@@ -124,7 +131,7 @@ def build(out_dir: Path) -> list[Path]:
     _arrow(ax, (xc + wc / 2, a_top - a_h), (xc + wc / 2, b_top))
     _box(ax, xc, b_top, wc, b_h)
     _text(ax, xc + 0.12, b_top - 0.1, "Evaluation frames", weight="bold")
-    for i, line in enumerate((f"records \u2265 {DUR.LONG_SECONDS:g} s at {100 * DUR.PREVALENCE:g}% prevalence;",
+    for i, line in enumerate((f"records $\\geq$ {DUR.LONG_SECONDS:g} s at {100 * DUR.PREVALENCE:g}% prevalence;",
                               "format-matched negatives;", "hidden-cohort analogues")):
         _text(ax, xc + 0.12, b_top - 0.1 - (i + 1) * LINE, line, color=fs.INK_2)
     g_top = b_top - b_h - 0.4

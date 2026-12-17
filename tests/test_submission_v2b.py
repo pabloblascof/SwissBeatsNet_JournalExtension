@@ -196,7 +196,7 @@ def test_single_slot_output_logit_is_the_output_slot():
 
 def test_registration_table_matches_the_v2b_pins_and_the_local_folder():
     pins_path = REPO_ROOT / "configs" / "registered_model_pins_v2b.json"
-    draft = REPO_ROOT / "docs" / "journal" / "REGISTRATION_v2b_superseded.md"
+    draft = REPO_ROOT / "docs" / "registrations" / "REGISTRATION_v2b_superseded.md"
     if not pins_path.is_file() or not draft.is_file():
         pytest.skip("model_v2b pins or the registration draft not present")
     pins = S.load_pins(pins_path)

@@ -25,7 +25,7 @@ from src.container import submission as S  # noqa: E402
 
 PINS = REPO_ROOT / "configs" / "registered_model_pins_v2c.json"
 PINS_V2B = REPO_ROOT / "configs" / "registered_model_pins_v2b.json"
-DRAFT = REPO_ROOT / "docs" / "journal" / "REGISTRATION_v2.md"
+DRAFT = REPO_ROOT / "docs" / "registrations" / "REGISTRATION_v2.md"
 
 
 @pytest.fixture(scope="module")

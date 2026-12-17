@@ -125,11 +125,11 @@ def test_heldout_table_rows_and_blocked_demographics(tmp_path):
     # no registered run in the registry: both registered rows blocked, under their own tags
     blocked = T.build_heldout(rows, out)
     text = out.read_text()
-    f32 = next(ln for ln in text.splitlines() if ln.startswith("Registered model (entry F32)"))
-    demo = next(ln for ln in text.splitlines() if ln.startswith("Age and sex only (registered)"))
+    f32 = next(ln for ln in text.splitlines() if ln.startswith("SwissBeatsNet (ours) & 0.212") or (ln.startswith("SwissBeatsNet (ours)") and "blocked[S7.5]" in ln))
+    demo = next(ln for ln in text.splitlines() if ln.startswith("Logistic regression (age, sex) &"))
     assert f32.count("\\blocked[S7.5]") == 7 and demo.count("\\blocked[S7.5b]") == 7
     assert blocked == text.count("\\blocked[")
-    assert "Our CinC entry (2813) & 0.226 & 0.286" in text and "Winner (Win)" in text
+    assert "SwissBeatsNet (ours) & 0.226 & 0.286" in text and "\nWin & " in text
     # F32's rows (as ingest_heldout writes them) fill its row; the mean is the three-cohort mean of TPR@5%
     ho = []
     for (es, _, _), t, a in zip(T.COHORTS, (0.279, 0.304, 0.054), (0.730, 0.741, 0.496)):
@@ -139,7 +139,7 @@ def test_heldout_table_rows_and_blocked_demographics(tmp_path):
                        notes="task=S7.5 single organiser-scored run"))
     T.build_heldout(rows + ho, out)
     text = out.read_text()
-    f32 = next(ln for ln in text.splitlines() if ln.startswith("Registered model (entry F32)"))
+    f32 = next(ln for ln in text.splitlines() if ln.startswith("SwissBeatsNet (ours) & 0.212") or (ln.startswith("SwissBeatsNet (ours)") and "blocked[S7.5]" in ln))
     assert f32.split(" & ")[1:] == ["0.212", "0.279", "0.730", "0.304", "0.741", "0.054", "0.496 \\\\"]
     assert "\\blocked[S7.5]" not in text and text.count("\\blocked[S7.5b]") == 7
     assert "%% Source:" in text and "registered_demographics_v3" in text

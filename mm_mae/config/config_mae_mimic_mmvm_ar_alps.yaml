@@ -1,0 +1,70 @@
+defaults:
+  - base_config
+  - log: log
+  - model: mae_mmvm
+  - modelmodule: mae_mmvm_module
+  - encodermodule: vit_tiny_encoder_module
+  - decodermodule: vit_tiny_decoder_module
+  - textencodermodule: bert_encoder_module #biomed_bert, bert, bert_large available
+  - textdecodermodule: bert_decoder_module
+  - tokenizermodule: bert_tokenizer_module
+  - annealing: sigmoid
+  - annealingmodule: sigmoidmodule
+  - training: training_mae
+  - dataset: Mimic_cxr
+  - datamodule_train: MimicTrainDataModule
+  - datamodule_eval: MimicEvalDataModule
+  - datamodule_test: MimicTestDataModule
+  - transformmodule: transformmodule_mimic_folder_mae
+  - eval: MimicEval
+  - evalmodule: MimicMAEEvalModule
+  
+tokenizermodule:
+  max_len: 300
+eval:
+  logging_frequency_lr: 10
+  logging_frequency_plots: 10
+  validation_every_n_epochs: 1
+training:
+  batch_size: 128
+  base_lr: 1e-5
+  num_gpus: 4
+  num_nodes: 1
+  n_epochs: 1000
+  n_epochs_warmup: 100
+  gradient_clipping: 1.0
+log:
+  wandb_entity: ""
+  wandb_local_instance: False
+  wandb_offline: False
+  wandb_group: "mimic"
+  wandb_project_name: "mm_mae_ar_debug"
+  dir_logs: "data/mmvm/logs"
+dataset:
+  dir_data: "data/files256"
+  dir_cache: "data/cache"
+  metadata_text: "data/mimic_cxr_sectioned.csv"
+  type: "folder"
+  reduced_dataset: False
+  studies_policy: "all_combi_no_missing"
+  num_workers: 32
+  modality_names:
+    - "frontal"
+    - "lateral"
+    - "impression"
+    - "findings"
+model:
+  patch_size: 16
+  regularization_metric: "mse"
+  use_latent_heads: True
+  regularization_tokens: "cls"
+  share_weights: True
+  share_weights_text: True # Text mods
+  mask_ratio: 0.90
+modelmodule:
+  use_bce_loss: True
+annealing:
+  start_annealing: 0
+  final_beta: 1.0
+transformmodule:
+  normalize: False
