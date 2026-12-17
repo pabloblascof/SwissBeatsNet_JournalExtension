@@ -1,0 +1,102 @@
+# Runtime file set of the organisers' zip for model_v2c (scripts/container/package_submission_v2c.sh).
+# Derived from import and open traces of the three organiser flows and the robustness probe, plus
+# every tracked .py file in a directory holding a traced module. model_v2c/ is added separately.
+
+# The organisers' template files and the Challenge-facing module
+LICENSE
+evaluate_model.py
+evaluate_model_augmented.py
+helper_code.py
+helper_code_patched.py
+prepare_code15_data.py
+prepare_ptbxl_data.py
+prepare_samitrop_data.py
+requirements.txt
+run_model.py
+run_model_optimized.py
+team_code.py
+train_model.py
+
+# Pins of the registered model
+configs/registered_model_pins_v2c.json
+
+# Model loading, input checks and pinned-file verification
+src/__init__.py
+src/container/__init__.py
+src/container/input_guard.py
+src/container/journal_model.py
+src/container/submission.py
+src/data/__init__.py
+src/data/features.py
+src/data/features_aug.py
+src/data/features_tokens.py
+src/data/inventory.py
+src/data/labels.py
+src/data/metadata.py
+src/data/mimic.py
+src/data/postproc.py
+src/data/rhythm_view.py
+src/data/signals.py
+src/data/signals_jidling.py
+src/data/splits.py
+src/models/__init__.py
+src/models/anchor.py
+src/models/heads.py
+src/run.py
+
+# Preprocessing and the Challenge model's code (imported by team_code.py)
+team/__init__.py
+team/data.py
+team/evaluator.py
+team/models/abstract_model.py
+team/models/resnet.py
+team/multi_evaluation.py
+team/st_mem_processing.py
+team/trainer.py
+team/utils.py
+team/utils_challenge.py
+team/utils_circular.py
+
+# Encoder code and its configuration classes
+mm_mae/LICENSE
+mm_mae/__init__.py
+mm_mae/config/MyMVWSLConfig.py
+mm_mae/config/__init__.py
+mm_mae/config/chagas_config_data.py
+mm_mae/config/chagas_config_st_mem.py
+mm_mae/config/chagas_config_training.py
+mm_mae/config/data/ConfigMimic.py
+mm_mae/config/data/ConfigPolyMNIST.py
+mm_mae/config/data/DatasetConfig.py
+mm_mae/config/data/TransformConfig.py
+mm_mae/config/eval/EvalConfig.py
+mm_mae/config/eval/MimicEvalConfig.py
+mm_mae/config/eval/PolyMNISTEvalConfig.py
+mm_mae/config/model/MMMAEConfig.py
+mm_mae/config/model/ModelConfig.py
+mm_mae/config/model/UtilsConfig.py
+mm_mae/config/networks/ConfigMAENetworks.py
+mm_mae/config/networks/ConfigTextNetworks.py
+mm_mae/config/networks/NetworkConfig.py
+mm_mae/generate_plot_polymnist.py
+mm_mae/main_mm_mae.py
+mm_mae/main_mm_mae_stripped.py
+mm_mae/main_offline_KL.py
+mm_mae/main_offline_evaluation.py
+mm_mae/mimic_cxr_split_test.py
+mm_mae/networks/NetworksMAE.py
+mm_mae/networks/NetworksText.py
+mm_mae/networks/__init__.py
+mm_mae/networks/st_mem.py
+mm_mae/networks/st_mem_vit.py
+mm_mae/networks/vit.py
+mm_mae/offline_hp_tuning_pipeline.py
+mm_mae/plot_avg_ds_PM_MAE.py
+mm_mae/plotter.py
+mm_mae/utils/__init__.py
+mm_mae/utils/config_setup.py
+mm_mae/utils/generic.py
+mm_mae/utils/resize_images.py
+
+# Licence of the ST-MEM code adapted in mm_mae/networks/
+st_mem/repo/LICENSE

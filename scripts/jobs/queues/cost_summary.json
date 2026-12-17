@@ -1,0 +1,200 @@
+{
+ "beta_grid": [
+  0.25,
+  1.0
+ ],
+ "folds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "gpu_hours_per_job": {
+  "baseline": 0.1,
+  "features": 0.4,
+  "obj_head": 0.25,
+  "p1_build": 0.5,
+  "p1_score": 0.1,
+  "pretrain": 2.5,
+  "pretrain_cross_lead": 5.0,
+  "rebaseline": 0.25,
+  "representation": 0.1,
+  "sensitivity": 0.25
+ },
+ "head_seeds": [
+  0,
+  1,
+  2
+ ],
+ "queues": {
+  "baselines": {
+   "by_kind": {
+    "baseline": {
+     "gpu_hours": 6.0,
+     "gpu_mem_gb": 60.0,
+     "n": 60
+    }
+   },
+   "gpu_hours": 6.0,
+   "n_jobs": 60,
+   "sum_gpu_mem_gb": 60.0
+  },
+  "objectives": {
+   "by_kind": {
+    "features": {
+     "gpu_hours": 15.6,
+     "gpu_mem_gb": 312.0,
+     "n": 39
+    },
+    "obj_head": {
+     "gpu_hours": 29.25,
+     "gpu_mem_gb": 468.0,
+     "n": 117
+    },
+    "pretrain": {
+     "gpu_hours": 90.0,
+     "gpu_mem_gb": 576.0,
+     "n": 36
+    },
+    "pretrain_cross_lead": {
+     "gpu_hours": 15.0,
+     "gpu_mem_gb": 96.0,
+     "n": 3
+    }
+   },
+   "gpu_hours": 149.85,
+   "n_jobs": 195,
+   "sum_gpu_mem_gb": 1452.0
+  },
+  "objectives_stageA": {
+   "by_kind": {
+    "features": {
+     "gpu_hours": 4.8,
+     "gpu_mem_gb": 96.0,
+     "n": 12
+    },
+    "obj_head": {
+     "gpu_hours": 3.0,
+     "gpu_mem_gb": 48.0,
+     "n": 12
+    },
+    "pretrain": {
+     "gpu_hours": 30.0,
+     "gpu_mem_gb": 192.0,
+     "n": 12
+    }
+   },
+   "gpu_hours": 37.8,
+   "n_jobs": 36,
+   "sum_gpu_mem_gb": 336.0
+  },
+  "objectives_stageA_crosslead": {
+   "by_kind": {
+    "features": {
+     "gpu_hours": 0.4,
+     "gpu_mem_gb": 8.0,
+     "n": 1
+    },
+    "obj_head": {
+     "gpu_hours": 0.25,
+     "gpu_mem_gb": 4.0,
+     "n": 1
+    },
+    "pretrain_cross_lead": {
+     "gpu_hours": 5.0,
+     "gpu_mem_gb": 32.0,
+     "n": 1
+    }
+   },
+   "gpu_hours": 5.65,
+   "n_jobs": 3,
+   "sum_gpu_mem_gb": 44.0
+  },
+  "p1": {
+   "by_kind": {
+    "p1_build": {
+     "gpu_hours": 2.5,
+     "gpu_mem_gb": 40.0,
+     "n": 5
+    },
+    "p1_score": {
+     "gpu_hours": 1.5,
+     "gpu_mem_gb": 120.0,
+     "n": 15
+    },
+    "rebaseline": {
+     "gpu_hours": 3.75,
+     "gpu_mem_gb": 60.0,
+     "n": 15
+    }
+   },
+   "gpu_hours": 7.75,
+   "n_jobs": 35,
+   "sum_gpu_mem_gb": 220.0
+  },
+  "rebaseline": {
+   "by_kind": {
+    "rebaseline": {
+     "gpu_hours": 3.75,
+     "gpu_mem_gb": 60.0,
+     "n": 15
+    }
+   },
+   "gpu_hours": 3.75,
+   "n_jobs": 15,
+   "sum_gpu_mem_gb": 60.0
+  },
+  "representation": {
+   "by_kind": {
+    "representation": {
+     "gpu_hours": 0.5,
+     "gpu_mem_gb": 40.0,
+     "n": 5
+    }
+   },
+   "gpu_hours": 0.5,
+   "n_jobs": 5,
+   "sum_gpu_mem_gb": 40.0
+  },
+  "s42": {
+   "by_kind": {
+    "features": {
+     "gpu_hours": 6.0,
+     "gpu_mem_gb": 120.0,
+     "n": 15
+    },
+    "obj_head": {
+     "gpu_hours": 11.25,
+     "gpu_mem_gb": 180.0,
+     "n": 45
+    },
+    "pretrain": {
+     "gpu_hours": 37.5,
+     "gpu_mem_gb": 240.0,
+     "n": 15
+    }
+   },
+   "gpu_hours": 54.75,
+   "n_jobs": 75,
+   "sum_gpu_mem_gb": 540.0
+  },
+  "sensitivity": {
+   "by_kind": {
+    "sensitivity": {
+     "gpu_hours": 15.0,
+     "gpu_mem_gb": 240.0,
+     "n": 60
+    }
+   },
+   "gpu_hours": 15.0,
+   "n_jobs": 60,
+   "sum_gpu_mem_gb": 240.0
+  }
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ]
+}

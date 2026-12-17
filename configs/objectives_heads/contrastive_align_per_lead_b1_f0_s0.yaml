@@ -1,0 +1,62 @@
+# S4.1 head fit on the features of pretraining run contrastive_align_per_lead_b1_f0_s0.
+# Derived from anchor_rebaseline.yaml by scripts/jobs/make_jobs.py; regenerate, do not edit.
+# S0.1 restated (DECISIONS.md D-009): the anchor's head fit, re-run on the
+# frozen patient-disjoint splits with a real held-out fold.
+#
+# What is reproduced from submission 2813: the shipped good_disco encoder
+# (frozen, mask_ratio 0), the CLS feature per lead, the 12-head non-linear
+# ensemble, BCE, AdamW lr 1e-3*100/256 wd 0.05, balanced sampler, batch 100,
+# and ONE epoch -- which, because LinearLR applies start_factor=0.5 at step 0
+# and the scheduler only steps per epoch, means the whole fit runs at
+# 1.953125e-4. See src/train/head.py for the derivation.
+#
+# What is not reproduced, deliberately: the anchor had no validation set and
+# no patient-disjoint split (HANDOFF.md section 2). Here the reporting fold is
+# never read by training (src/run.py enforces it) and there is no selection
+# (select_metric null), so the head is exactly the anchor's recipe evaluated
+# honestly.
+#
+# beta 1.0 is the checkpoint's recorded final_beta (mm_mae/config/chagas.yaml,
+# annealing.final_beta). It labels the registry row; nothing here retrains
+# the encoder.
+
+run_name: obj_contrastive_align_b1_s0
+task: S4.1
+model: contrastive_align_per_lead_b1_f0_s0
+objective: contrastive_align
+beta: 1.0
+label_policy: any_positive      # D-012, provisional pending the human decision (S0.2)
+outer_fold: 0                   # overridden by --outer-fold
+
+head:
+  kind: non_linear
+  base_lr: 1.0e-3
+  batch_size: 100
+  weight_decay: 0.05
+  epochs: 1
+  warmup_epochs: 50
+  schedule_epochs: 50
+  balanced: true
+  drop_last: true
+  dropout: 0.3
+  select_metric: null
+
+eval:
+  battery: true
+  metrics: [tpr_at_5, auroc, auprc]
+  n_bootstrap: 1000
+  ci_permutations: 16
+  point_permutations: 10000          # official count: outer_fold_all, cohort_*
+  interior_point_permutations: 1000  # P2-P5 frames and scalars (counts are in every row's notes)
+  n_jobs: 8                          # bootstrap workers; the interval does not depend on this
+  p3_replicates: 5
+  p3_prevalence: 0.02
+  p4_max_train: 20000
+
+splits: configs/splits/frozen_splits.json
+metadata: data/cache/metadata.parquet
+features_root: data/cache/features
+feature_kind: cls
+results_root: results/runs
+registry_path: null             # null = results/registry.jsonl
+provisional: false

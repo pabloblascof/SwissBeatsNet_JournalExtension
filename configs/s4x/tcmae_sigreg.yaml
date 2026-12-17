@@ -1,0 +1,42 @@
+# S4X wave 3, arm W3-2 `tcmae_sigreg` (docs/journal/S4X_DESIGN.md section 6, written before any wave-3
+# result): the two mechanisms confirmed at five folds (DECISIONS.md D-051) added in one objective,
+#   L = L_tcmae + beta * lam * SIGReg(h_phi(SEP_masked))
+# -- territory-conditional decoding (configs/s4x/tcmae.yaml, its plugin_kwargs unchanged) plus the SIGReg
+# term of the `sigreg` arm (configs/s4x/sigreg.yaml, its plugin_kwargs unchanged), from one masked pass.
+# W_c is zero-initialised, so step 0 is the `sigreg` arm's step 0. Plugin: src/objectives/s4x_combo.py.
+# Control: the existing `none` encoders (D-019 protocol). Everything else is configs/objectives/none.yaml
+# (continued pretraining from good_disco, fold 0, 10 epochs, batch 100, mask 0.9).
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+num_workers: 4
+device: cuda:0
+name: tcmae_sigreg
+objective: plugin
+plugin: src.objectives.s4x_combo:TerritoryConditionalSIGReg
+plugin_kwargs:
+  # --- tcmae (configs/s4x/tcmae.yaml) ---
+  ctx_drop: 0.5
+  ctx_warmup: 0.0
+  avr_context: global
+  # --- sigreg (configs/s4x/sigreg.yaml) ---
+  beta: 1.0
+  lam: 0.05          # SIGReg weight = beta * lam = 0.05, as in sigreg / lejepa
+  placement: per_lead
+  token: masked_sep
+  proj_dim: 128
+  proj_hidden: 2048
+  n_slices: 1024
+  knots: 17
+  t_max: 3.0
+encoder_mode: per_lead
+beta: 0.0
+beta_schedule: constant

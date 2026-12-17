@@ -1,0 +1,39 @@
+# S4C final model (S4C_IMPROVE.md §4, DECISIONS.md D-087): E1-final, the E1
+# recipe (configs/own_encoder/mc_mse.yaml: the arm-M winner
+# own_m_mse_per_lead_b1_ext_s0 continued for 60 epochs with MSE alignment at a
+# constant beta 1.0, fresh optimiser) with one difference, the data pool: EVERY
+# assigned training record of CODE-15%, SaMi-Trop and PTB-XL (all five outer
+# folds), no inner hold-out -- exactly as configs/own_encoder/final_c_mse.yaml
+# did for model_v2's arm C encoder (D-067) and as scripts/container/fit_final.py
+# fits the head on all folds: the final model has no reporting fold (its
+# held-out evaluation is the single Challenge shot). Validation losses are
+# monitored on a fixed subset of the training records (run.json
+# "val_in_training_set": true). Run id own_final_mc_mse_per_lead_b1_all_s0.
+name: own_final_mc_mse
+objective: mse_align
+encoder_mode: per_lead
+init: file
+init_encoder: results/runs/own_m_mse_per_lead_b1_ext_s0/encoder.pt
+arch: anchor
+beta: 1.0
+beta_schedule: constant
+mask_ratio: 0.9
+epochs: 60
+warmup_epochs: 6
+batch_size: 1024
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+data_source: signal_cache
+pretrain_pool: all
+# runtime (not hashed)
+compile_blocks: true
+micro_batch: 128
+checkpoint_every: 10
+last_every: 1
+val_records: 2048
+diag_batch: 100
+log_every: 10
+num_workers: 4
+device: cuda:0

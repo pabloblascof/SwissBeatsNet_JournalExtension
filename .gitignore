@@ -1,2 +1,73 @@
 __pycache__/
 *.pyc
+.DS_Store
+
+# --- journal extension ---------------------------------------------------
+# Environments
+.venv/
+env/
+.env
+
+# Data: never committed. Only manifests (data/manifests/*.json) are tracked.
+data/**
+!data/manifests/
+!data/manifests/**
+# Per-team method records transcribed from the CinC 2025 papers (metadata, not data; R9). The S9.competitors
+# analysis, its figure, its tests and its registered config hash depend on this file, so it is versioned.
+!data/external/
+data/external/*
+!data/external/cinc2025_entries.json
+
+# Run artifacts: checkpoints and logs are large and machine-local.
+# results/registry.jsonl IS tracked — it is the source of every paper number.
+results/runs/**
+!results/runs/.gitkeep
+
+# Paper build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+paper/main.pdf
+paper/supplement.pdf
+
+# The real IOP class file ships with the Overleaf template and is not
+# redistributable. A local stub may be copied in for body checks only;
+# committing a file named iopjournal.cls would shadow the real class.
+iopjournal.cls
+
+# Caches
+.mpl_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+.hydra/
+outputs/**/.hydra/
+wandb/
+
+# Model weights reassembled from chunks (see st_mem/ chunking notes)
+st_mem/*.pth
+
+# Job-queue driver output and session logs
+scripts/jobs/status/
+logs/
+
+# Final all-folds fits for the container (large; rebuilt by scripts/container/fit_final.py)
+results/final/
+
+# Submission model folder is rebuilt by scripts/container/build_submission.sh
+model/*
+!model/.gitkeep
+# registration-v2 folder (D-067): built by scripts/container/build_model_v2.sh, force-added only on the
+# submission branch
+model_v2/*
+# model_v2b (S4C final recipe e3_cmens_e1, D-087): built by scripts/container/build_model_v2b.sh into shared
+# derived storage behind the symlink model_v2b; force-added, as a real folder, only on the submission branch
+/model_v2b
+# model_v2c (E1 alone, the registered single model, D-092): built by scripts/container/build_model_v2.sh into
+# shared derived storage behind the symlink model_v2c; force-added, as a real folder, only on the submission branch
+/model_v2c

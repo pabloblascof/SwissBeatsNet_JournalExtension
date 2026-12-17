@@ -1,0 +1,34 @@
+#!/usr/bin/env python
+
+# Please do *not* edit this script. Changes will be discarded so that we can train the models consistently.
+
+# This file contains functions for training your model for the Challenge. You can run it as follows:
+#
+#   python train_model.py -d data -m model -v
+#
+# where 'data' is a folder containing the Challenge data, 'model' is a folder for saving your model, and , and -v is an optional
+# verbosity flag.
+
+import argparse
+import sys
+
+from helper_code_patched import *
+from team_code import train_model_parameterized
+
+# Parse arguments.
+def get_parser():
+    description = 'Train the Challenge model.'
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument('-d', '--data_folder', type=str, required=True)
+    parser.add_argument('-m', '--model_folder', type=str, required=True)
+    parser.add_argument('-v', '--verbose', action='store_true')
+    parser.add_argument('-e', '--enc_path')
+    parser.add_argument('-c', '--config_path')
+    return parser
+
+# Run the code.
+def run(args):
+    train_model_parameterized(args.data_folder, args.model_folder, args.verbose, args.config_path, args.enc_path)  ### Teams: Implement this function!!!
+
+if __name__ == '__main__':
+    run(get_parser().parse_args(sys.argv[1:]))

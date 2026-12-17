@@ -1,7 +1,36 @@
-# Nothing in this folder is data; keep caches and local environments out of the image.
+# Keep the Challenge image small and free of data. The Dockerfile copies the
+# whole repository; everything below must never end up in the image.
 .git
 .venv
-venv
+env
+data/raw
+data/wfdb
+data/cache
+results/runs
+logs
+outputs
+wandb
 __pycache__
 *.pyc
 .pytest_cache
+.mpl_cache
+paper
+docs
+*.pptx
+*.pdf
+*.png
+*.ipynb
+report.pdf
+mm_mae/mimic_cxr_sectioned.csv
+mm_mae/notebooks
+mm_mae/wandb_plot_data
+mm_mae/mapping_files
+mm_mae/cls_demo_embedding.pt
+# Journal branch: nothing under data/ (manifests are not needed at inference),
+# no run artefacts, no local environments. model/ is NOT excluded: the exported
+# journal model folder is baked into the image (S7.2: no network at run time).
+data
+results/runs
+.venv
+venv
+*.egg-info

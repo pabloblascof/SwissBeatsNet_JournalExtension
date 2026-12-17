@@ -1,0 +1,57 @@
+# S4X arm vshare (DECISIONS.md D-033; docs/journal/S4X_DESIGN.md; research note R2 design B with
+# design A's exact MMVM mixture prior on the shared block). src/objectives/s4x_variational.py.
+# D-019 protocol, fields copied from configs/objectives/none.yaml: continued pretraining from
+# good_disco, fold 0, 10 epochs, batch 100, anchor MAE loss (mask 0.9) unchanged. The variational
+# term's settings live in plugin_kwargs (hashed into config_sha); beta stays 0.
+# Differs from configs/s4x/vind.yaml only in the prior on the shared block (the last three kwargs).
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+num_workers: 4
+device: cuda:0
+name: vshare
+objective: plugin
+plugin: src.objectives.s4x_variational:SharedPrivateMMVM
+plugin_kwargs:
+  # target (R2 3.3): 12-lead median beat, -248..+552 ms at 250 Hz, computed from the batch
+  target: median_beat_v1
+  beat_pre: 62
+  beat_post: 138
+  beat_min_quality: 0.5
+  # posterior pass and heads (R2 3.2): CLS of a mask-0.5 pass + a lead embedding -> 32 + 32 dims
+  rho_post: 0.5
+  d_shared: 32
+  d_private: 32
+  lead_embed_dim: 32
+  head_hidden: 512
+  logvar_min: -8.0
+  logvar_max: 4.0
+  # latent-only MLP decoders given the lead identity (R2 3.3-3.4); stop-gradient on s in the full path
+  dec_lead_dim: 16
+  dec_hidden: 512
+  stopgrad_shared: true
+  # weights (R2 3.5): lambda_lat puts lambda * (MSE_s + MSE_f) at ~0.8 x L_MAE at init
+  # (E[b^2] = 0.95 z^2 per sample on real rows, L_MAE(good_disco) ~ 0.6); beta = 2 / T_b is the
+  # Gaussian ELBO at sigma_x = 1 z-unit; linear KL warm-up over the first 10%; free bits on w
+  lambda_lat: 0.25
+  sigma_x: 1.0
+  beta_shared: 0.01
+  beta_private: 0.01
+  free_bits_private: 2.0
+  kl_warmup: 0.1
+  # MMVM prior on s: alpha N(0, I) + (1 - alpha) mean_m q(s | x_m), exact MC KL, alpha 1 -> 0 over
+  # the first 50% of steps (R2 3.5; MMVM MixedPriorModelConfig final_alpha_value 0)
+  alpha_final: 0.0
+  alpha_anneal: 0.5
+  kl_samples: 4
+encoder_mode: per_lead
+beta: 0.0
+beta_schedule: constant

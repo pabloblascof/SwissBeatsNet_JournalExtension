@@ -1,0 +1,39 @@
+# S4.2 alignment against acquisition variation (PLAN.md S4.2). Same anchor
+# recipe as the S4.1 sweep (ViT-B patch 50, mask_ratio 0.9, batch 100,
+# lr 1e-4*batch/256, wd 0.05, warm-up + cosine, grad clip 1.0, bf16 autocast);
+# seed / outer_fold / adv_weight / aug_prob are CLI overrides. Total loss =
+# recon + beta * align(base_objective) + adv_weight * CE(adversary(GRL(pooled)), target).
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+probe_batch: 400
+num_workers: 4
+device: cuda:0
+encoder_mode: per_lead
+base_objective: none
+beta: 0.0
+beta_schedule: constant
+adv_hidden: 256
+adv_lambda: 1.0
+name: adv_cohort
+objective: adv_cohort
+# NEGATIVE CONTROL 1 -- expected to fail, and reported because it is what a
+# reader would try first. The adversary predicts the source corpus (CODE-15% /
+# PTB-XL / SaMi-Trop, from metadata.parquet in cache row order). PTB-XL is the
+# entire negative class and SaMi-Trop is 100% positive (project constraint
+# 3), so a representation from which cohort cannot be read is one from which
+# the Chagas label cannot be read either: the adversary removes the strongest
+# negative-class predictor together with the shortcut. Class-conditional
+# variants are degenerate for the same reason (two of the three cohorts are
+# single-class). The prediction is: P4 provenance probe goes down AND P3
+# detection goes down -- the representation is degraded, not cleaned.
+adv_weight: 0.1
+adv_lambda_schedule: dann

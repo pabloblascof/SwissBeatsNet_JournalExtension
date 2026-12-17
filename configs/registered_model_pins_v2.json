@@ -1,0 +1,31 @@
+{
+  "what": "sha256 pins of the registration-v2 model folder (D-067, DRAFT until the registration-v2 tag). Every byte the container reads is a pinned file of the folder (the encoder ships as chunks), so good_disco_sha256 is null. src/container/submission.py reads this file when SBN_REGISTERED_PINS points to it.",
+  "registration": "docs/journal/REGISTRATION_v2.md (draft; tag registration-v2 pending author review)",
+  "folder": "model_v2",
+  "files": {
+    "encoder_chunks/encoder.pt.part000": "331709e20cae9a71c2e99024419de60f0664630725a911153764124937d12135",
+    "encoder_chunks/encoder.pt.part001": "c2f0d0603e94874d0a040de4e2332dd9362b2f728c65e65d8696386e189811ea",
+    "encoder_chunks/encoder.pt.part002": "17ed333171de4f668753290ac540c246424b7c07f38fbe676d10735113e2f3b9",
+    "encoder_chunks/encoder.pt.part003": "2e18addd4d9bef296000f5a1a094cc2c6fecccdb7a174d42f51784726535c943",
+    "encoder_chunks/encoder.pt.part004": "f02ef8a9e4086f2223f7d2af297e16bdd24e2f28ff2586456a23eafa6182b6de",
+    "encoder_chunks/encoder.pt.part005": "ea1bca15d01aac9c473c2e58776dc4c8ff16be23aec17aa58bfb1fdffe6dd58b",
+    "encoder_chunks/encoder.pt.part006": "b70af57deb6667774a10b7f5b668bf91568119c538c7473c2ae0a7f4d2541eb7",
+    "encoder_chunks/encoder.pt.part007": "f01abf98f9722e5c5fb5c91d72978139d7c891471113dc5a4d5bb3530f1da7cb",
+    "encoder_chunks/encoder.pt.part008": "066066a760ee7657c08d214bc6002a0e487dad0a40f1968942c05833351ba1a5",
+    "encoder_chunks/encoder.pt.part009": "644181d0a7117c3a587d010af075705113c37be36299a5ee46195053a5c95f23",
+    "export.json": "c70cbf9e919cab84d1b4e0eb7fdc724a5fd903462193c5129cd2c594917ee778",
+    "head_final.pt": "eafb0cea179ac645fe24fecf14ab416fc94278f860bb38706d32780bf070ef33",
+    "journal_manifest.json": "d3f59834ab97680f24ed80aa4350476ee5716616b6d8303faee564daa5985f20"
+  },
+  "good_disco_sha256": null,
+  "encoder": {
+    "run_id": "own_final_c_mse_per_lead_b1_all_s0",
+    "config_sha": "70a27d433b97279a51a50408585e467bf1ea5dfff994dac6c05a23ea305a0aa5",
+    "encoder_pt_sha256": "d71ed77aaf3a689d8cc45f735fec1e65c580c4797e493b1e53cede60ee6e5ae7"
+  },
+  "head_fit": {
+    "dir": "results/final/own_final_c_allfolds_s0",
+    "config_sha": "104af529e55f2a26666e22ed1cf4ae9b50ddd5ea7ef9338acc61084c15e0c8c3"
+  },
+  "timestamp": "2026-10-10T08:52:45-0400"
+}

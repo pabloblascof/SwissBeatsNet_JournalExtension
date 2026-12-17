@@ -1,0 +1,65 @@
+% Shortcut paths between the ECG and the recorded Chagas label in the training corpora (S9.biases).
+% Double column, 15 cm. Compiled by scripts/paper/figs/fig_label_dag.py from a temporary copy beside
+% sbn_diagram_style.tex and the generated sbn_colours.tex (figstyle's palette).
+% No numbers: the evidence for every edge is cited in paper/figures/label_dag.caption.md.
+% Encodings: black solid = mechanism of interest and measurement; grey solid = other causes; dark red dashed
+% (figstyle's positive-class red; no model colour appears here) = open shortcut path, numbered (i)-(iv) as in the
+% caption. Line style separates the three in greyscale.
+\documentclass[border=0pt]{standalone}
+\input{sbn_diagram_style}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm,
+  var/.style={sbn box, align=center, inner sep=3bp, minimum height=0.95cm, text width=2.3cm},
+  latent/.style={var, dash pattern=on 3bp off 2bp},
+  io/.style={var, draw=sbnInk, line width=\sbnlwemph, fill=sbnPaper},
+  cause/.style={-{Triangle[length=4bp, width=3.4bp]}, draw=sbnInk, line width=0.8bp},
+  other/.style={-{Triangle[length=3.6bp, width=3bp]}, draw=sbnMuted, line width=0.6bp},
+  short/.style={-{Triangle[length=4bp, width=3.4bp]}, draw=sbnPos, line width=0.8bp, dash pattern=on 3.5bp off 2bp},
+  lab/.style={sbn note, fill=white, inner sep=1.2bp},
+]
+\useasboundingbox (0,5.0) rectangle (15,-4.5);
+% ---- nodes ---------------------------------------------------------------
+\node[io, text width=2.3cm]   (X) at (1.25, 0.45)   {\textbf{ECG}\\ the model's input};
+\node[io, text width=2.5cm]   (Y) at (13.6, 0.4)    {\textbf{Recorded label}\\ self-report, serology or geography};
+\node[latent, text width=3.1cm] (I) at (8.0, 4.3)   {\textbf{\textit{T.\ cruzi} infection}\\ serostatus; the target};
+\node[var, text width=3.1cm]  (P) at (4.3, 2.4)     {\textbf{Cardiac involvement}\\ RBBB, LAFB, …};
+\node[var, text width=1.9cm]  (D) at (2.4, 4.3)     {\textbf{Age, sex}};
+\node[var, text width=3.1cm]  (A) at (4.0, -1.95)   {\textbf{Acquisition}\\ rate, record length};
+\node[var, text width=3.1cm]  (W) at (11.3, 2.4)    {\textbf{Diagnosis awareness}\\ tested, told, recalls};
+\node[var, text width=2.9cm]  (F) at (8.45, 0.45)   {\textbf{Follow-up intensity}\\ exams per patient};
+\node[var, text width=3.1cm]  (S) at (8.0, -1.95)   {\textbf{Corpus}\\ CODE-15\%, SaMi-Trop, PTB-XL};
+\node[latent, text width=3.0cm] (U) at (12.2, -1.95) {\textbf{Site, period, device}\\ unobserved};
+
+% ---- the mechanism of interest and the measurement ------------------------
+\draw[cause] (I) to[bend right=8] node[lab, pos=0.45] {cardiomyopathy} (P);
+\draw[cause] (I) -- (W);
+\draw[cause] (W) to[bend left=10] node[lab, pos=0.5] {self-report} (Y);
+\draw[cause] (I.east) to[bend left=28] node[lab, pos=0.4, above right] {serology (SaMi-Trop)} ($(Y.north)+(0.45,0)$);
+\draw[cause] (P) -- (X);
+\draw[other] (D) to[bend right=25] (X);
+\draw[other] (A) -- (X);
+\draw[other] (D) -- node[lab, above, pos=0.5] {birth cohort} (I);
+\draw[other] (D) -- (P);
+
+% ---- paths that make the label depend on the ECG other than through infection -----
+\draw[short] (S.east) -- node[lab, pos=0.45] {(i) single-class corpora} (Y.south west);
+\draw[short] (S) -- node[lab, pos=0.5] {(i)} (A);
+\draw[short] (P) -- node[lab, pos=0.5] {(iii) who gets tested} (W);
+\draw[short] ($(P.south east)+(-0.25,0)$) to[bend right=8] node[lab, pos=0.5, align=center]
+  {(iv) sicker,\\ recorded more} (F.north);
+\draw[short] (F.east) -- node[lab, pos=0.5, align=center] {(iv)\\ any-positive} (F.east -| Y.west);
+\draw[short] ($(P.south)+(0.9,0)$) to[bend right=10] node[lab, pos=0.7, align=center]
+  {(iii) enrolled on\\ an abnormal ECG} ($(S.north west)+(0.3,0)$);
+\draw[short] (U) -- node[lab, pos=0.5] {(ii)} (Y);
+\draw[short] (U.south) to[bend left=20] node[lab, pos=0.5] {(ii)} ($(A.south)+(0.6,0)$);
+
+% ---- legend --------------------------------------------------------------
+\begin{scope}[shift={(0,-3.75)}]
+  \draw[cause] (0,0) -- (0.8,0); \node[sbn text, anchor=west] at (0.92,0) {mechanism of interest, measurement};
+  \draw[other] (7.0,0) -- (7.8,0); \node[sbn text, anchor=west] at (7.92,0) {other causes of the ECG or of infection};
+  \draw[short] (0,-0.45) -- (0.8,-0.45); \node[sbn text, anchor=west] at (0.92,-0.45) {open shortcut path, (i)--(iv) as in the caption};
+  \draw[dash pattern=on 3bp off 2bp, draw=sbnInkTwo, line width=\sbnlw] (7.0,-0.33) rectangle (7.8,-0.57);
+  \node[sbn text, anchor=west] at (7.92,-0.45) {unobserved};
+\end{scope}
+\end{tikzpicture}
+\end{document}

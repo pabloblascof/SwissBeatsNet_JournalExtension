@@ -1,0 +1,12 @@
+{
+  "upload_type": "software",
+  "title": "SwissBeatsNet: ECG-based detection of Chagas disease",
+  "description": "Code, results registry and registrations for the Physiological Measurement paper on ECG-based detection of Chagas disease, extending the SwissBeatsNet entry to the George B. Moody PhysioNet Challenge 2025.",
+  "creators": [
+    {"name": "Blasco Fernandez, Pablo"}, {"name": "Agostini, Andrea"}, {"name": "Erlacher, Lucas"},
+    {"name": "Özkan Elsen, Ece"}, {"name": "Ruiperez Campillo, Samuel"}, {"name": "Sutter, Thomas"},
+    {"name": "Vogt, Julia"}
+  ],
+  "license": "GPL-3.0-only",
+  "keywords": ["Chagas disease", "electrocardiography", "self-supervised learning", "PhysioNet Challenge"]
+}

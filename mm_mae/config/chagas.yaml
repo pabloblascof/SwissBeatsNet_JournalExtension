@@ -1,0 +1,79 @@
+# copied config_mae_mimic_mmvm_ts.yaml and now editing it where needed. 
+
+# EDIT
+do_pretraining: True
+do_offline_eval: True
+
+# keep at "" to not re-load an already trained encoder, set to path to train for more epochs than clariden time limit allows
+checkpoint_init_path: ""  
+
+defaults:
+  - base_config
+  - log: log
+  - model: mae_mmvm  # [mae_mmvm, st_mem]
+  - modelmodule: mae_mmvm_module
+  - encodermodule: vit_base_encoder_module
+  - decodermodule: vit_base_decoder_module
+  - textencodermodule: bert_encoder_module
+  - textdecodermodule: bert_decoder_module
+  - tokenizermodule: bert_tokenizer_module
+  - annealing: sigmoid
+  - annealingmodule: sigmoidmodule
+  - datamodule_train: MimicTrainDataModule
+  - datamodule_eval: MimicEvalDataModule
+  - datamodule_test: MimicTestDataModule
+  - transformmodule: transformmodule_mimic_folder_mae
+  - eval: MimicEval
+  - evalmodule: MimicMAEEvalModule
+  - dataset: chagas_config_data  # EDIT
+  - training: chagas_config_training  # EDIT
+  - offline_eval: MimicOfflineEval  # EDIT
+  - offline_evalmodule: mimic_ensemble_clf  # EDIT
+
+eval:
+  logging_frequency_lr: 10
+  logging_frequency_plots: 20
+  validation_every_n_epochs: 10
+training:
+  batch_size: 100  # mm_mae uses this parameter (st_mem uses batch_size in chagas_config_st_mem.py)
+  base_lr: 1e-4
+  num_gpus: 1
+  num_nodes: 1
+  gradient_clipping: 1.0
+  strategy: "auto"  # need to use "ddp_find_unused_parameters_true" when running downstream training in multi-gpu mode
+log:
+  wandb_entity: "lucaserlacher"
+  wandb_local_instance: False
+  wandb_offline: False
+  wandb_group: "chagas"
+  wandb_project_name: "clariden"
+  dir_logs: "checkpoints"  # this is where the checkpoints go    
+dataset:
+  num_workers: 8
+tokenizermodule:
+  max_len: 10
+model:
+  patch_size: 50
+  regularization_metric: "mse"
+  use_latent_heads: False
+  regularization_tokens: "all"
+  share_weights: True 
+  share_weights_text: True 
+  mask_ratio: 0.9
+annealing:
+  final_beta: 1.0
+  init_beta: 0.0
+  steepness: 0.02
+offline_eval:
+  fused: False  # switch between ensemble mode (False) and fusion mode (True)
+  freeze_encoder: True  # if 'True', encoders is freezed (probing). If 'False' full fine tuning is performed.
+  clf_head_type: "non_linear"  # 'linear' or 'non_linear' classifier head
+  feature_policy: "cls"  # cls or all (avg of tokens)
+downstream_base_lr: 1e-3
+
+# EDIT: 
+# adding this in order to stop hydra from creating a dir "outputs" at the path that training script is invoked from
+hydra:
+  run:
+    dir: .
+  output_subdir: null

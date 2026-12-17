@@ -1,0 +1,31 @@
+# S4X arm normpix -- the MAE reference reconstruction recipe (research note R5
+# Arm 2, cells 1 and 3, WITHOUT the band change; docs/journal/S4X_DESIGN.md;
+# DECISIONS.md D-033): per-patch normalised target (ST-MEM's norm_pix_loss) with
+# a variance floor, (patch - mean) / (var + var_floor) ** 0.5, and mask ratio
+# 0.75. Input cache and preprocessing unchanged. Plugin: src/objectives/s4x_recon.py.
+# D-019 protocol, fields copied from configs/objectives/none.yaml; the one field
+# that differs is mask_ratio (0.9 -> 0.75, the ST-MEM reference), which the
+# plugin reads from here.
+arch: anchor
+init: good_disco
+mask_ratio: 0.75
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+num_workers: 4
+device: cuda:0
+name: normpix
+objective: plugin
+plugin: src.objectives.s4x_recon:NormPixMAE
+plugin_kwargs:
+  # R5: "(var + 1e-2)**0.5", because 200 ms isoelectric patches have near-zero
+  # variance after the per-lead z-score.
+  var_floor: 0.01
+encoder_mode: per_lead
+beta: 0.0
+beta_schedule: constant

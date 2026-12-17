@@ -1,0 +1,190 @@
+% The registered model model_v2c: pretraining (a) and inference (b). Double column, 15 cm.
+% Checked against: configs/own_encoder/{m_mse,mc_mse,final_mc_mse}.yaml, configs/anchor_rebaseline.yaml,
+% src/container/journal_model.py, src/container/input_guard.py, team/data.py,
+% docs/journal/REGISTRATION_v2.md section 2, docs/paper_handoff/03 sections 1-5.
+\documentclass[border=0pt]{standalone}
+\input{sbn_diagram_style}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+\useasboundingbox (0,0) rectangle (15,-16.72);
+
+% =========================================================================
+% (a) pretraining
+% =========================================================================
+\node[sbn panel] at (0,-0.36) {(a)};
+\node[sbn title] at (0.62,-0.36) {Self-supervised pretraining of the encoder: two stages, one objective};
+
+% ---- the two stages and their data -------------------------------------------------
+\def\rt{-0.62}\def\rh{2.3}\def\rm{-1.77}% row top, height, middle
+\tikzset{rowbox/.style={anchor=north west, align=left, minimum height=\rh cm}}
+\node[sbn box, rowbox, text width=2.55cm] (mimic) at (0,\rt)
+  {\sbninlinemark{MIMIC}\,\textbf{MIMIC-IV-ECG}\\
+   v1.0, USA\\
+   \sbnn{mimic-fs}\,Hz, \sbnn{mimic-dur}\,s\\
+   \sbnn{nrec-mimic} ECGs\\
+   \sbnn{nsub-mimic} subjects\\
+   \textit{no labels used}};
+\node[sbn stage, rowbox, text width=3.4cm] (s1) at (3.19,\rt)
+  {\textbf{Stage 1}\\
+   random initialisation\\
+   \sbnn{cfg-m-epochs} epochs (\sbnn{cfg-m-warmup} warm-up)\\
+   β ramped 0 → 1 (sigmoid)\\
+   \sbnn{cfg-m-val} of subjects held out\\
+   for validation};
+\node[sbn stage, rowbox, text width=3.4cm] (s2) at (7.24,\rt)
+  {\textbf{Stage 2}\\
+   from the stage-1 weights,\\
+   fresh optimiser\\
+   \sbnn{cfg-f-epochs} epochs (\sbnn{cfg-f-warmup} warm-up)\\
+   β\,=\,\sbnn{cfg-f-beta} (constant)};
+\node[sbn box, rowbox, anchor=north east, text width=3.07cm] (pool) at (15,\rt)
+  {\begin{tabular}{@{}l@{\hspace{3bp}}r@{}}
+     \sbninlinemark{CODE}\,\textbf{CODE-15\%} & \sbnn{nrec-code}\\
+     \sbninlinemark{SaMi}\,\textbf{SaMi-Trop} & \sbnn{nrec-sami}\\
+     \sbninlinemark{PTB}\,\textbf{PTB-XL} & \sbnn{nrec-ptb}
+   \end{tabular}\\[2bp]
+   {\color{sbnInkTwo}every training record\\ (\sbnn{nrec-all}); \textit{no labels}}};
+\draw[sbn arrow] (mimic.east |- 0,\rm) -- (s1.west |- 0,\rm);
+\draw[sbn arrow] (s1.east |- 0,\rm) -- (s2.west |- 0,\rm);
+\draw[sbn arrow] (pool.west |- 0,\rm) -- (s2.east |- 0,\rm);
+\sbndiffbadgetop[0.5]{s1}
+\sbndiffbadgetop[0.5]{s2}
+
+\node[sbn emph, anchor=north west, minimum width=7.76cm, text width=7.5cm] (enc) at (7.24,-3.32)
+  {\textbf{Registered encoder}: the stage-2 weights (all-data fit), frozen; used in (b)};
+\draw[sbn arrow] (s2.south) -- (s2.south |- enc.north);
+\node[sbn note, anchor=north west, text width=6.85cm] at (0,-3.27)
+  {Both stages: AdamW, global batch \sbnn{cfg-f-batch}, peak learning rate \sbnn{cfg-f-lr}, weight decay
+   \sbnn{cfg-f-wd}, mask ratio \sbnn{cfg-f-mask}; no Chagas label is read.};
+
+% ---- the objective (both stages) ---------------------------------------------------
+\def\ft{-4.38}\def\fb{-10.02}
+\draw[sbn frame] (0,\ft) rectangle (15,\fb);
+\node[sbn text, font=\sbnfont\bfseries, anchor=base west] at (0.15,\ft-0.37)
+  {Objective of both stages, for each lead (I, II, …, V6), with one shared encoder};
+
+\def\laneI{-6.35}\def\laneII{-7.0}\def\laneVI{-8.1}\def\laneDots{-7.55}
+\def\nt{-4.95}% top of the column notes
+\foreach \y/\lab in {\laneI/I, \laneII/II, \laneVI/V6}{
+  \node[sbn text, anchor=east] at (0.47,\y) {\lab};
+  \sbnbeat{0.52}{\y-0.1}{0.58}{0.3}
+  \sbnbeat{1.10}{\y-0.1}{0.58}{0.3}
+  \sbnbeat{1.68}{\y-0.1}{0.58}{0.3}
+}
+\sbnvdots{1.39,\laneDots}
+\node[sbn note, anchor=north, align=center, text width=2.2cm] at (1.39,\nt)
+  {\sbnn{arch-seq} samples\\ at \sbnn{pre-sr}\,Hz};
+
+% patch strips: 15 icons stand for the 45 patches; grey = masked, white = visible
+\newcommand{\strip}[3]{% y, visible cells, x0
+  \foreach \c in {0,...,14}{\fill[sbnMuted!55] (#3+\c*0.12,#1-0.15) rectangle ++(0.12,0.3);}
+  \foreach \c in {#2}{\fill[white] (#3+\c*0.12,#1-0.15) rectangle ++(0.12,0.3);}
+  \foreach \c in {1,...,14}{\draw[white, line width=0.4bp] (#3+\c*0.12,#1-0.15) -- ++(0,0.3);}
+  \foreach \c in {#2}{\draw[sbnInk, line width=0.5bp] (#3+\c*0.12,#1-0.15) rectangle ++(0.12,0.3);}
+  \draw[sbnInkTwo, line width=\sbnlw] (#3,#1-0.15) rectangle (#3+15*0.12,#1+0.15);
+}
+\def\px{2.72}
+\strip{\laneI}{2,9}{\px}
+\strip{\laneII}{5,12}{\px}
+\strip{\laneVI}{0,7}{\px}
+\sbnvdots{\px+0.9,\laneDots}
+\node[sbn note, anchor=north, align=center, text width=2.9cm] at (\px+0.9,\nt)
+  {\sbnn{arch-npatch} patches\\ of \sbnn{arch-patch} samples,\\ \sbnn{cfg-mask-pct} masked (grey)};
+\foreach \y in {\laneI,\laneII,\laneVI}{
+  \draw[sbn arrow] (2.3,\y) -- (\px-0.05,\y);
+  \draw[sbn arrow] (\px+1.85,\y) -- (4.98,\y);
+}
+
+% encoder and decoder
+\node[sbn stage, anchor=north west, text width=1.38cm, minimum height=2.45cm] (E) at (5.0,-5.93)
+  {\textbf{Encoder}\\ ViT-Base\\ \sbnn{arch-depth} blocks\\ \textit{d}\,=\,\sbnn{arch-dim}\\ \sbnn{arch-heads} heads};
+\node[sbn box, anchor=north west, text width=1.38cm, minimum height=2.45cm] (D) at (6.98,-5.93)
+  {\textbf{Decoder}\\ \sbnn{arch-dec-depth} blocks\\ \textit{used in}\\ \textit{pretraining}\\ \textit{only}};
+\foreach \y in {\laneI,\laneII,\laneVI}{
+  \draw[sbn arrow] (6.6,\y) -- (6.96,\y);
+  \draw[sbn arrow] (8.58,\y) -- (8.9,\y);
+}
+% reconstructions of the masked patches
+\newcommand{\recon}[2]{% y, x0
+  \foreach \c in {0,...,9}{\fill[sbnMuted!55] (#2+\c*0.105,#1-0.15) rectangle ++(0.105,0.3);}
+  \foreach \c in {1,...,9}{\draw[white, line width=0.4bp] (#2+\c*0.105,#1-0.15) -- ++(0,0.3);}
+  \draw[sbnInkTwo, line width=\sbnlw] (#2,#1-0.15) rectangle (#2+10*0.105,#1+0.15);
+}
+\recon{\laneI}{8.93}\recon{\laneII}{8.93}\recon{\laneVI}{8.93}
+\sbnvdots{9.455,\laneDots}
+\node[sbn note, anchor=north, align=center, text width=1.9cm] at (9.455,\nt) {masked\\ patches\\ reconstructed};
+
+% alignment of the 12 lead embeddings (under the encoder)
+\draw[sbn arrow] (E.south) -- ++(0,-0.32);
+\foreach \i/\x/\lab in {1/5.1/I, 2/5.62/II, 3/6.5/V6}{
+  \node[circle, draw=sbnInkTwo, fill=white, line width=\sbnlw, inner sep=0pt, minimum size=5bp] (z\i)
+    at (\x,-9.13) {};
+  \node[sbn text, anchor=north] at (\x,-9.25) {\lab};
+}
+\node[sbn text, text=sbnInkTwo] at (6.06,-9.13) {…};
+\draw[sbnInkTwo, line width=\sbnlwhair, dash pattern=on 1.5bp off 1bp] (z1) to[bend left=50] (z2);
+\draw[sbnInkTwo, line width=\sbnlwhair, dash pattern=on 1.5bp off 1bp] (z2) to[bend left=40] (z3);
+\draw[sbnInkTwo, line width=\sbnlwhair, dash pattern=on 1.5bp off 1bp] (z1) to[bend left=35] (z3);
+\node[sbn note, anchor=west, text width=2.75cm] at (6.85,-9.27) {one embedding per lead, pulled together};
+
+% the two loss terms, in words
+\node[sbn text, anchor=north west, text width=4.38cm] at (10.47,\nt)
+  {\textbf{Reconstruction}: mean squared error on the masked patches.\\[3bp]
+   \textbf{Alignment}: mean squared distance between the 12 lead embeddings (each the mean of its lead's output
+   tokens, scaled to unit length) over all 12\,×\,12 pairs, divided by \textit{d}.\\[3bp]
+   {\color{sbnInkTwo}Self-attention stays within a lead; the leads interact only through this term.}};
+\node[sbn emph, anchor=south west, text width=4.16cm, align=center] at (10.47,\fb+0.15)
+  {loss = reconstruction + β × alignment};
+
+% =========================================================================
+% (b) inference
+% =========================================================================
+\node[sbn panel] at (0,-10.63) {(b)};
+\node[sbn title] at (0.62,-10.63) {Inference with the registered model: one score per record};
+
+\def\bt{-10.9}\def\bh{2.3}\def\bm{-12.05}
+\tikzset{inf/.style={sbn box, anchor=north west, align=left, minimum height=\bh cm}}
+\node[inf, text width=1.6cm] (in) at (0,\bt)
+  {\textbf{ECG record}\\ WFDB; any rate, any duration};
+\node[inf, text width=3.9cm] (guard) at (2.38,\bt)
+  {\textbf{Input guard}\\ leads matched by name; III, aVR, aVL and aVF derived from I and II if absent;
+   non-finite samples interpolated; standard 12-lead records pass unchanged};
+\node[inf, text width=3.3cm] (prep) at (7.06,\bt)
+  {\textbf{Preprocessing}\\ resample to \sbnn{pre-sr}\,Hz; neurokit cleaning; per-lead \textit{z}-score; first
+   \sbnn{pre-sec}\,s (\sbnn{pre-len} samples), zero-padded if shorter};
+\node[inf, sbn emph, anchor=north east, text width=3.1cm] (fenc) at (15,\bt)
+  {\textbf{Registered encoder}\\ frozen, no masking, one lead at a time; reads each lead's CLS token
+   (\textit{d}\,=\,\sbnn{arch-dim})};
+\draw[sbn arrow] (in.east |- 0,\bm) -- (guard.west |- 0,\bm);
+\draw[sbn arrow] (guard.east |- 0,\bm) -- (prep.west |- 0,\bm);
+\draw[sbn arrow] (prep.east |- 0,\bm) -- (fenc.west |- 0,\bm);
+\sbndiffbadgetop[0.5]{guard}
+
+% second row: heads, mean, score
+\def\ct{-13.72}\def\cm{-14.67}
+\draw[sbn line] (fenc.south) -- ++(0,-0.26) -| (1.45,\ct+0.05);
+\draw[sbn arrow] (1.45,\ct+0.1) -- (1.45,\ct);
+\node[sbn box, anchor=north west, minimum width=2.9cm, minimum height=1.9cm, text width=2.68cm]
+  (heads) at (0,\ct)
+  {\textbf{12 per-lead heads}\\ one MLP per lead,\\ \sbnn{arch-dim} → \sbnn{arch-hidden} → 1};
+\node[sbn box, anchor=west, text width=1.6cm, align=left, minimum height=1.9cm] (mean) at (3.45,\cm)
+  {\textbf{Mean}\\ of the 12 logits};
+\draw[sbn arrow] (heads.east |- 0,\cm) -- (mean.west);
+\node[sbn box, anchor=west, text width=3.45cm, align=left, minimum height=1.9cm] (out) at (6.0,\cm)
+  {\textbf{Score}\\ probability = sigmoid(logit); label 1 if the logit exceeds the 95th percentile of training
+   scores};
+\draw[sbn arrow] (mean) -- (out);
+\sbndiffbadge[0.5]{out}
+\node[sbn note, anchor=north west, text width=5.05cm] at (9.95,\ct+0.02)
+  {\textbf{Heads}: \sbnn{head-epochs} epoch, AdamW, class-balanced sampler, binary cross-entropy, dropout
+   \sbnn{head-dropout}; fitted on all \sbnn{nrec-all} training records (\sbnn{npos-all} positive),
+   any-positive labels \sbndiff};
+
+% legend
+\draw[sbn hair] (0,-15.86) -- (15,-15.86);
+\node[anchor=north west, inner sep=0pt] at (0,-16.0) {\sbndiff};
+\node[sbn note, anchor=north west, text width=13.75cm] at (1.22,-15.98)
+  {differs from the CinC entry 2813, whose encoder has the same architecture, objective and head recipe but an
+   unresolved pretraining corpus; 2813 also used per-exam labels and output the raw logit.};
+\end{tikzpicture}
+\end{document}

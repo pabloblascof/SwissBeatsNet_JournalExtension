@@ -1,0 +1,69 @@
+# S3.4 -- supervised 12-lead 1D ResNet from scratch (Ribeiro et al. 2020 /
+# Jidling et al. 2023 architecture; src/baselines/resnet1d.py), trained on the
+# anchor-preprocessed signal cache by src/baselines/train_cnn.py.
+#
+# A PRIOR-ART COMPARATOR, never a submission candidate (author's scope note,
+# 2026-09-27): kept faithful to the reference rather than tuned -- Adam 1e-3,
+# plain BCE, learning rate / 10 on a validation plateau, no augmentation, no
+# demographics. Batch 256 (the reference uses 64) and bf16 autocast for
+# throughput.
+#
+# Early stopping never touches the reporting fold: inner fold seed % 4 of the
+# training pool is held out; the epoch is chosen on its P2 near-normal
+# TPR@5% (six-label definition; all inner-fold negatives + near-normal
+# positives; src.eval.metrics.challenge_score at val_permutations) -- the
+# worst-case guard of project rule 6.
+#
+# The eval block is the anchor's (configs/anchor_rebaseline.yaml) so the
+# bootstrap and permutation counts match its rows.
+
+run_name: baseline_resnet1d
+task: S3.4
+model: baseline_resnet1d
+objective: supervised
+beta: null
+label_policy: any_positive      # D-012
+outer_fold: 0                   # overridden by --outer-fold
+
+cnn:
+  signals: data/cache/signals_250hz.f32
+  epochs: 30
+  patience: 6
+  batch_size: 256
+  lr: 1.0e-3
+  weight_decay: 0.0
+  lr_schedule: plateau
+  plateau_factor: 0.1
+  plateau_patience: 2
+  min_lr: 1.0e-7
+  neg_per_epoch: null           # every training negative, every epoch
+  pos_weight: null              # plain BCE, as the reference
+  shift_max_s: 0.0              # no augmentation, as the reference
+  select_metric: p2_near_normal
+  val_permutations: 100
+  bf16: true
+  num_workers: 6
+  eval_batch_size: 1024
+  filters: [64, 128, 196, 256, 320]
+  kernel_size: 17
+  dropout: 0.2
+
+eval:
+  battery: true
+  metrics: [tpr_at_5, auroc, auprc]
+  n_bootstrap: 1000
+  ci_permutations: 16
+  point_permutations: 10000          # official count: outer_fold_all, cohort_*
+  interior_point_permutations: 1000  # P2-P5 frames and scalars
+  n_jobs: 8
+  p3_replicates: 5
+  p3_prevalence: 0.02
+  p4_max_train: 20000
+
+splits: configs/splits/frozen_splits.json
+metadata: data/cache/metadata.parquet
+features_root: data/cache/features
+feature_kind: cls
+results_root: results/runs
+registry_path: null
+provisional: false

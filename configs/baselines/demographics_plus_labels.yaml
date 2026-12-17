@@ -1,0 +1,48 @@
+# S3.2 -- age + sex + the six conduction labels (1dAVb, RBBB, LBBB, SB, ST, AF).
+#
+# Same model as demographics.yaml with the six CODE labels appended (NaN -> 0)
+# and one missingness indicator per source (six_missing_<source>). READ
+# BEFORE CITING: the six are NaN for every SaMi-Trop record and present for
+# every CODE-15% and PTB-XL record, so six_missing_samitrop IS SaMi-Trop
+# membership, and SaMi-Trop is 100% positive. The indicator hands the model
+# cohort identity -- project constraint 3 made explicit, and the honest
+# ceiling of what the metadata alone yields. Set six_missing_indicator: none
+# for the version that sees the labels but not their missingness. PTB-XL's
+# six are cardiologist SCP statements (code_present), CODE's are text-mined:
+# different provenance, same column (D-017).
+#
+# The eval block is copied verbatim from configs/anchor_rebaseline.yaml so
+# bootstrap and permutation counts match the anchor's rows.
+
+run_name: baseline_demographics_plus_labels
+task: S3.2                      # tag written into every registry row's notes
+model: baseline_demographics_plus_labels
+objective: supervised
+beta: null
+label_policy: any_positive      # D-012, provisional pending the human decision (S0.2)
+outer_fold: 0                   # overridden by --outer-fold
+
+baseline:
+  name: demographics_plus_labels
+  six_missing_indicator: per_source   # per_source | none
+  C: 1.0
+
+eval:
+  battery: true
+  metrics: [tpr_at_5, auroc, auprc]
+  n_bootstrap: 1000
+  ci_permutations: 16
+  point_permutations: 10000          # official count: outer_fold_all, cohort_*
+  interior_point_permutations: 1000  # P2-P5 frames and scalars (counts are in every row's notes)
+  n_jobs: 8                          # bootstrap workers; the interval does not depend on this
+  p3_replicates: 5
+  p3_prevalence: 0.02
+  p4_max_train: 20000
+
+splits: configs/splits/frozen_splits.json
+metadata: data/cache/metadata.parquet
+features_root: data/cache/features
+feature_kind: cls
+results_root: results/runs
+registry_path: null             # null = results/registry.jsonl
+provisional: false

@@ -1,0 +1,22 @@
+# JULY 2025: we have migrated most parameters into the config structure of the mm_mae repo 
+# i.e. everything that is left here are parameters of features that we never really used (e.g. optuna)
+
+defaults:
+  - model: resnet
+  - override hydra/sweeper: optuna
+
+search:
+  cross_validation_folds: 1
+
+hydra:
+  sweeper:
+    direction: maximize
+    study_name: optuna-study
+    n_trials: 1
+    sampler:
+      _target_: optuna.samplers.TPESampler
+      n_startup_trials: 0
+    params:
+      data.pad_mode: choice(symmetric)
+      data.heartbeat_mode: choice(multiple)
+      model.lr: choice(1e-3)

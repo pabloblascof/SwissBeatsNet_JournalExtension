@@ -1,0 +1,147 @@
+% Data and cohorts: the training corpora, MIMIC-IV-ECG (pretraining only) and the hidden test cohorts.
+% Double column, 15 cm. Full report only: the paper replaces it with fig_design and Table 1.
+% Checked against: docs/paper_handoff/02_DATA.md sections 2-3, 7, 11; data/cache/metadata.parquet (registered
+% S9.diagrams counts); data/manifests/mimic_iv_ecg.json; Reyna et al. 2025 (arXiv:2510.02202) for every
+% hidden-cohort number; docs/paper_handoff/02_DATA.md section 10.1 and DECISIONS D-004, D-035
+% (acquisition parameters are label-informative).
+% Encodings: each cohort by its figstyle marker and colour (shape and colour); the Chagas class by a neutral
+% fill (dark = positive share), never the class red.
+\documentclass[border=0pt]{standalone}
+\input{sbn_diagram_style}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+\useasboundingbox (0,0) rectangle (15,-16.3);
+
+% ---- column geometry: seven equal columns -----------------------------------
+\def\w{2.142857}
+\newcommand{\colx}[1]{#1*\w}% left edge of column #1 (0 = CODE-15%, ..., 6 = ELSA-Brasil)
+
+% ---- group and cohort headers ----------------------------------------------
+\node[sbn text, font=\sbnfont\bfseries, anchor=south, align=center] at ({1.5*\w},-0.92) {Training corpora (held by us)};
+\node[sbn text, font=\sbnfont\bfseries, anchor=south, align=center] at ({3.5*\w},-0.92) {Pretraining\\ only};
+\node[sbn text, font=\sbnfont\bfseries, anchor=south, align=center] at ({5.5*\w},-0.92)
+  {Hidden test cohorts (never released to us)};
+\foreach \a/\b in {0/3, 3/4, 4/7}{\draw[sbn rule] ({\a*\w+0.08},-0.98) -- ({\b*\w-0.08},-0.98);}
+\foreach \i/\tag/\name in {0/CODE/CODE-15\%, 1/SaMi/SaMi-Trop, 2/PTB/PTB-XL, 3/MIMIC/MIMIC-IV-ECG,
+                           4/REDS/REDS-II, 5/SaMiThree/SaMi-Trop 3, 6/ELSA/ELSA-Brasil}{
+  \sbnmark{\tag}{{(\i+0.5)*\w},-1.23}
+  \node[sbn text, font=\sbnfont\bfseries, anchor=base] at ({(\i+0.5)*\w},-1.68) {\name};
+}
+\draw[sbn rule] (0,-1.8) -- (15,-1.8);
+
+% ---- rows: a bold label line, then one cell per column ----------------------
+% \rowblock{top}{height}{label}{shaded 0/1}
+\newcommand{\rowblock}[4]{%
+  \ifnum#4=1 \fill[sbnFaint] (0,#1) rectangle (15,#1-#2); \fi
+  \node[sbn text, font=\sbnfont\bfseries, anchor=base west] at (0.08,#1-0.3) {#3};}
+\tikzset{cellstyle/.style={sbn text, anchor=north, align=center}}
+\pgfmathsetlengthmacro{\cellw}{\w*1cm-0.14cm}
+\newcommand{\cell}[3]{% column, row top, text
+  \node[cellstyle, text width=\cellw] at ({(#1+0.5)*\w},#2-0.42) {#3};}
+\newcommand{\spancell}[4]{% first column, last column, row top, text
+  \pgfmathsetlengthmacro{\wcw}{((#2-#1+1)*\w)*1cm-0.3cm}%
+  \node[cellstyle, text width=\wcw] at ({(#1+#2+1)/2*\w},#3-0.42) {#4};}
+
+% population
+\def\rA{-1.8}
+\rowblock{\rA}{2.6}{Population}{0}
+\cell{0}{\rA}{Brazil; telehealth ECGs, \sbnn{code-years}}
+\cell{1}{\rA}{Brazil; cohort with chronic Chagas cardiomyopathy}
+\cell{2}{\rA}{Germany; \sbnn{ptb-years}}
+\cell{3}{\rA}{USA; ECGs of one hospital}
+\cell{4}{\rA}{Brazil; seropositive former blood donors and matched controls}
+\cell{5}{\rA}{Brazil}
+\cell{6}{\rA}{Brazil; adult civil servants (cohort study)}
+
+% label
+\def\rB{-4.4}
+\rowblock{\rB}{1.84}{Chagas label}{1}
+\cell{0}{\rB}{self-reported per exam; any-positive per patient}
+\cell{1}{\rB}{serology; all positive}
+\cell{2}{\rB}{assumed negative (geography)}
+\cell{3}{\rB}{none used}
+\spancell{4}{6}{\rB}{serology}
+
+% records (patients)
+\def\rC{-6.24}
+\rowblock{\rC}{1.52}{Records (patients)}{0}
+\cell{0}{\rC}{\sbnn{nrec-code}\\ (\sbnn{npat-code})}
+\cell{1}{\rC}{\sbnn{nrec-sami}\\ (\sbnn{npat-sami})}
+\cell{2}{\rC}{\sbnn{nrec-ptb}\\ (\sbnn{npat-ptb})}
+\cell{3}{\rC}{\sbnn{nrec-mimic}\\ (\sbnn{nsub-mimic})}
+\cell{4}{\rC}{\sbnn{reds-test-src} source\\ → \sbnn{reds-test-scored} scored}
+\cell{5}{\rC}{\sbnn{samithree-src} source\\ → \sbnn{samithree-scored} scored}
+\cell{6}{\rC}{\sbnn{elsa-scored}\\ (\sbnn{elsa-pat})}
+
+% positive share: text and a bar (dark = positive share, light track = the rest)
+\def\rD{-7.76}
+\rowblock{\rD}{1.12}{Chagas-positive {\mdseries (hidden cohorts: share as scored)}}{1}
+\newcommand{\posbar}[4]{% column, row top, share (0-1), text
+  \node[sbn text, anchor=north] at ({(#1+0.5)*\w},#2-0.42) {#4};
+  \fill[white] ({#1*\w+0.25},#2-0.8) rectangle ({(#1+1)*\w-0.25},#2-0.96);
+  \pgfmathtruncatemacro{\haspos}{(#3 > 0) ? 1 : 0}
+  \ifnum\haspos=1
+    \pgfmathsetmacro{\barw}{max(0.03,#3*(\w-0.5))}
+    \fill[sbnInkTwo] ({#1*\w+0.25},#2-0.8) rectangle ++(\barw,-0.16);
+  \fi
+  \draw[sbnInkTwo, line width=\sbnlwhair] ({#1*\w+0.25},#2-0.8) rectangle ({(#1+1)*\w-0.25},#2-0.96);}
+\posbar{0}{\rD}{\sbnv{prevx-code}}{\sbnn{prev-code} (\sbnn{npos-code})}
+\posbar{1}{\rD}{\sbnv{prevx-sami}}{\sbnn{prev-sami} (\sbnn{npos-sami})}
+\posbar{2}{\rD}{\sbnv{prevx-ptb}}{\sbnn{prev-ptb} (\sbnn{npos-ptb})}
+\cell{3}{\rD}{unlabelled}
+\posbar{4}{\rD}{\sbnv{reds-test-prevx}}{\sbnn{reds-test-prev}}
+\posbar{5}{\rD}{\sbnv{samithree-prevx}}{\sbnn{samithree-prev}}
+\posbar{6}{\rD}{\sbnv{elsa-prevx}}{\sbnn{elsa-prev}, native}
+
+% negatives replicated
+\def\rE{-8.88}
+\rowblock{\rE}{1.9}{Negatives replicated}{0}
+\spancell{0}{2}{\rE}{no}
+\cell{3}{\rE}{—}
+\spancell{4}{5}{\rE}{yes, negatives to ≈\,\sbnn{test-prev-target}; all records (positive and negative) perturbed:
+  noise, device filters, resampling}
+\cell{6}{\rE}{no}
+
+% sampling rate
+\def\rF{-10.78}
+\rowblock{\rF}{1.52}{Sampling rate}{1}
+\cell{0}{\rF}{\sbnn{fs-code}\,Hz}
+\cell{1}{\rF}{\sbnn{fs-sami}\,Hz}
+\cell{2}{\rF}{\sbnn{fs-ptb}\,Hz}
+\cell{3}{\rF}{\sbnn{mimic-fs}\,Hz}
+\cell{4}{\rF}{\textbf{\sbnn{reds-fs}}\,Hz source; resampled to various rates}
+\cell{5}{\rF}{varies, incl.\ \sbnn{samithree-fs}\,Hz}
+\cell{6}{\rF}{\textbf{\sbnn{elsa-fs}}\,Hz}
+
+% duration
+\def\rG{-12.3}
+\rowblock{\rG}{0.84}{Duration}{0}
+\cell{0}{\rG}{\sbnn{code-dur}\,s}
+\cell{1}{\rG}{\sbnn{sami-dur}\,s}
+\cell{2}{\rG}{\sbnn{ptb-dur}\,s}
+\cell{3}{\rG}{\sbnn{mimic-dur}\,s}
+\spancell{4}{6}{\rG}{≈\,\sbnn{test-duration}\,s}
+
+% use in this work
+\def\rH{-13.14}
+\rowblock{\rH}{1.52}{Use in this work}{1}
+\spancell{0}{2}{\rH}{stage-2 pretraining without labels; head fitting, selection (inner folds) and internal
+  reporting (outer folds)}
+\cell{3}{\rH}{stage-1 pretraining, without labels}
+\spancell{4}{6}{\rH}{scored once, in one containerised run of the registered model (single shot)}
+\draw[sbn rule] (0,-14.66) -- (15,-14.66);
+
+% hidden cohorts: a dashed frame (never released to us)
+\draw[sbn dashframe] ({4*\w+0.02},-0.03) rectangle (14.98,-14.66);
+
+% ---- annotations -------------------------------------------------------------
+\draw[sbn brace] ({1*\w+0.1},-14.78) -- ({3*\w-0.1},-14.78);
+\node[sbn note, anchor=north, text width=8.0cm, align=center] at ({2*\w},-14.94)
+  {Single-class corpora: the only confirmed positives and the only negatives outside CODE-15\%. Rate and
+   duration single out PTB-XL; they separate SaMi-Trop from CODE-15\% only weakly.};
+\draw[sbn brace] ({4*\w+0.1},-14.78) -- ({7*\w-0.1},-14.78);
+\node[sbn note, anchor=north, text width=6.4cm, align=center] at ({5.5*\w},-14.94)
+  {\textbf{\sbnn{elsa-fs}\,Hz}, a source rate of all three cohorts, is absent from every training corpus as
+   released; the preprocessing resamples every record to \sbnn{pre-sr}\,Hz.};
+\end{tikzpicture}
+\end{document}

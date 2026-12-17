@@ -1,0 +1,41 @@
+# S4 own encoder (DECISIONS.md D-048), arm M: MIMIC-IV-ECG v1.0 only (PhysioNet,
+# DOI 10.13026/4nqg-sb35; pretraining only), anchor-preprocessed cache built by
+# src/data/mimic.py (data/manifests/mimic_iv_ecg.json); 1% of subjects held out
+# for validation. RANDOM init; no record of our corpora is ever seen.
+# Anchor architecture (ST-MEM ViT-B, patch 50, 2250 samples at 250 Hz,
+# per-lead encoding, mask 0.9) and the good_disco recipe: MSE alignment
+# (feats_mse on all emitted tokens) with the anchor's sigmoid beta annealing
+# 0 -> 1 (steepness 0.02 over the anchor's [50, 500] window, mapped onto
+# [warmup_epochs, epochs]), AdamW wd 0.05, lr 1e-4 x global batch / 256,
+# warm-up from 0.5x then cosine, grad clip 1.0, bf16.
+# Global batch and epochs: docs/journal/S4_OWN_ENCODER.md.
+name: own_m_mse
+objective: mse_align
+encoder_mode: per_lead
+init: random
+arch: anchor
+beta: 1.0
+beta_schedule: sigmoid
+sigmoid_steepness: 0.02
+mask_ratio: 0.9
+epochs: 200
+warmup_epochs: 20
+batch_size: 1024
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+data_source: external
+val_fraction: 0.01
+val_group_column: subject_id
+cache_path: data/cache/mimic/signals_250hz.f32
+metadata_path: data/cache/mimic/metadata.parquet
+# runtime (not hashed)
+compile_blocks: true
+micro_batch: 128
+checkpoint_every: 20
+val_records: 2048
+diag_batch: 100
+log_every: 10
+num_workers: 4
+device: cuda:0

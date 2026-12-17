@@ -1,0 +1,159 @@
+% Shared style of the SwissBeatsNet schematic diagrams (TikZ).
+%
+% Every diagram built by scripts/paper/figs/fig_diagrams.py (cohort_map, diagnosis_argument,
+% evaluation_protocol, model_schematic, s4c_flow) and by scripts/paper/figs/fig_label_dag.py (label_dag) starts with
+%     \documentclass[border=0pt]{standalone}
+%     \input{sbn_diagram_style}
+% and is compiled from a temporary copy of the sources, beside two generated files:
+%   sbn_colours.tex  -- \definecolor for every colour of scripts/paper/figstyle.py
+%                       (models, cohorts, class, ink), so diagrams and plots share one palette;
+%   sbn_numbers.tex  -- \sbnn{<key>} values, each read from the registry, a cited paper,
+%                       a config or a committed read-out (the caption file lists the sources).
+% Do not compile these sources by hand without those two files; run
+%     python -m scripts.paper.figs.fig_diagrams [name ...]   or   python -m scripts.paper.make_figures --only label_dag
+%
+% IOP figure rules, as scripts/paper/figstyle.py applies them to the matplotlib figures:
+%   * drawn at the final printed width -- 15 cm (double column) or 8.5 cm (single column) -- and never scaled in
+%     LaTeX; every \useasboundingbox below is exactly that wide;
+%   * all text 8-12 pt at that size: 8 bp body text, 8.5 bp bold headings, 10 bp bold panel labels "(a)"
+%     (bp = the PostScript point of matplotlib's sizes); there is no smaller size and no maths sub/superscript;
+%   * one Helvetica-family face, TeX Gyre Heros (the URW Nimbus Sans clone of matplotlib's Nimbus Sans), embedded
+%     as a subset; no maths fonts are loaded, so every glyph -- Greek, arrows, relations, the minus -- is a
+%     text glyph of the same face (a "$" in a diagram is a bug: fig_diagrams.py rewrites generated maths first).
+% Look: square boxes, no shadows or gradients, 0.6 bp box rules, 0.7 bp connectors, 0.4 bp hairlines,
+% one 1.1 bp emphasis rule, ink text with INK_2 secondary text. Colour is never the only cue: cohorts and models
+% carry their figstyle marker shapes, the Chagas class is shown by neutral fills (dark = positive), never by the
+% class red beside the CinC orange.
+
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds, patterns, patterns.meta,
+  decorations.pathreplacing, shapes.misc, shapes.geometric}
+
+\InputIfFileExists{sbn_colours.tex}{}{%
+  \errmessage{sbn_colours.tex missing: build with python -m scripts.paper.figs.fig_diagrams}}
+\InputIfFileExists{sbn_numbers.tex}{}{%
+  \errmessage{sbn_numbers.tex missing: build with python -m scripts.paper.figs.fig_diagrams}}
+
+% ---- type sizes (bp; figstyle.FONT_SIZES) ---------------------------------------
+\newcommand{\sbnfont}{\fontsize{8bp}{9.6bp}\selectfont}            % body text, labels, notes
+\newcommand{\sbntitle}{\fontsize{8.5bp}{10.2bp}\selectfont\bfseries} % headings
+\newcommand{\sbnpanel}{\fontsize{10bp}{12bp}\selectfont\bfseries}   % panel labels "(a)"
+% Former smaller sizes, kept as names only: IOP sets 8 pt as the floor.
+\let\sbnsmall\sbnfont
+\let\sbntiny\sbnfont
+
+% ---- rules (bp; figstyle RC: axes 0.6, connectors 0.7, grid 0.4) ------------------
+\newcommand{\sbnlw}{0.6bp}
+\newcommand{\sbnlwarrow}{0.7bp}
+\newcommand{\sbnlwhair}{0.4bp}
+\newcommand{\sbnlwemph}{1.1bp}
+
+% ---- numbers -------------------------------------------------------------------
+% \sbnn{key}: a generated value; an absent key prints a visible blocked marker
+% (the statistic is not registered, so nothing is drawn in its place).
+\newcommand{\sbnmissing}[1]{{\setlength{\fboxsep}{1bp}\fbox{n.r.}}}
+\newcommand{\sbnn}[1]{\ifcsname sbnn@#1\endcsname\csname sbnn@#1\endcsname\else\sbnmissing{#1}\fi}
+% \sbnv{key}: a numeric value for drawing (bar lengths, dot positions); 0 when absent, so nothing is drawn,
+% while the printed label (\sbnn) shows the blocked marker.
+\newcommand{\sbnv}[1]{\ifcsname sbnn@#1\endcsname\csname sbnn@#1\endcsname\else 0\fi}
+
+% ---- derived tints (flat fills only) ---------------------------------------------
+\colorlet{sbnPaper}{sbnGrid!50!white}     % light panel fill
+\colorlet{sbnPaperTwo}{sbnGrid}           % slightly darker fill
+\colorlet{sbnFaint}{sbnGrid!30!white}     % alternate table rows
+
+% ---- styles ----------------------------------------------------------------------
+\tikzset{
+  every picture/.style={line cap=butt, line join=miter, font=\sbnfont, text=sbnInk},
+  % ragged text without hyphenation: a word moves to the next line instead of being split
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  sbn box/.style={draw=sbnInkTwo, line width=\sbnlw, fill=white, inner xsep=3bp, inner ysep=2.6bp,
+    align=center, font=\sbnfont, text=sbnInk},
+  sbn stage/.style={sbn box, fill=sbnPaper},
+  sbn emph/.style={sbn box, draw=sbnInk, line width=\sbnlwemph},
+  sbn frame/.style={draw=sbnInkTwo, line width=\sbnlw},
+  sbn dashframe/.style={draw=sbnInkTwo, line width=\sbnlw, dash pattern=on 3bp off 2bp},
+  sbn arrow/.style={-{Triangle[length=3.6bp, width=3bp]}, line width=\sbnlwarrow, draw=sbnInkTwo},
+  sbn thin arrow/.style={sbn arrow},
+  sbn line/.style={line width=\sbnlwarrow, draw=sbnInkTwo},
+  sbn hair/.style={line width=\sbnlwhair, draw=sbnGrid},
+  sbn rule/.style={line width=\sbnlw, draw=sbnInkTwo},
+  sbn brace/.style={decorate, decoration={brace, amplitude=3bp, mirror}, draw=sbnInkTwo, line width=\sbnlw},
+  sbn note/.style={font=\sbnfont, text=sbnInkTwo, align=left, inner sep=0pt},
+  sbn text/.style={font=\sbnfont, text=sbnInk, align=left, inner sep=0pt},
+  sbn head/.style={font=\sbntitle, text=sbnInk, inner sep=0pt},
+  sbn title/.style={font=\sbntitle, text=sbnInk, inner sep=0pt, anchor=base west},
+  sbn panel/.style={font=\sbnpanel, text=sbnInk, inner sep=0pt, anchor=base west},
+  % "differs from the CinC entry 2813" badge
+  sbn diff/.style={draw=sbnInk, fill=white, line width=\sbnlw, font=\sbnfont\bfseries, text=sbnInk,
+    inner xsep=1.6bp, inner ysep=1.2bp},
+  % marker shapes of figstyle (o s ^ v D P X), filled with #1, edged in white (ink for pale colours).
+  % mk reset clears what a marker drawn inside another node's text would inherit from that node.
+  mk reset/.style={anchor=center, text width=, align=center, minimum width=0pt, minimum height=0pt,
+    inner sep=0pt, outer sep=0pt, text height=, text depth=, font=\sbnfont},
+  mk o/.style={mk reset, circle, minimum size=5.4bp, fill=#1, draw=white, line width=0.4bp},
+  mk s/.style={mk reset, rectangle, minimum size=4.8bp, fill=#1, draw=white, line width=0.4bp},
+  mk ^/.style={mk reset, regular polygon, regular polygon sides=3, minimum size=7bp, fill=#1, draw=white,
+    line width=0.4bp},
+  mk v/.style={mk reset, regular polygon, regular polygon sides=3, shape border rotate=180,
+    minimum size=7bp, fill=#1, draw=sbnInkTwo, line width=0.5bp},
+  mk D/.style={mk reset, diamond, minimum size=6.4bp, fill=#1, draw=white, line width=0.4bp},
+  mk entry/.style={mk reset, circle, minimum size=4.6bp, fill=sbnInkTwo, draw=sbnInkTwo, line width=0.5bp},
+}
+
+% The "differs from 2813" badge: on a box's bottom edge, inside its right end (#2 = node name),
+% at the top edge, above the box, or inline in text (\sbndiff).
+\newcommand{\sbndiffbadge}[2][0.45]{%
+  \node[sbn diff, anchor=center] at ($(#2.south east)+(-#1,0)$) {≠\,2813};}
+\newcommand{\sbndiffbadgetop}[2][0.45]{%
+  \node[sbn diff, anchor=center] at ($(#2.north east)+(-#1,0)$) {≠\,2813};}
+\newcommand{\sbndiffbadgeabove}[1]{%
+  \node[sbn diff, anchor=south east] at ($(#1.north east)+(0,0.05)$) {≠\,2813};}
+\newcommand{\sbndiff}{\tikz[baseline=(sbndiffb.base)]\node[mk reset, sbn diff, inner ysep=0.8bp] (sbndiffb) {≠\,2813};}
+
+% Cohort and model markers (figstyle shapes and colours) at a point (#1), and inline in text.
+\newcommand{\sbnmark}[2]{% #1 = cohort/model tag, #2 = coordinate
+  \ifcsname sbnmk@#1\endcsname\csname sbnmk@#1\endcsname{#2}\else\errmessage{unknown marker #1}\fi}
+\expandafter\def\csname sbnmk@CODE\endcsname#1{\node[mk o=sbnCODE] at (#1) {};}
+\expandafter\def\csname sbnmk@SaMi\endcsname#1{\node[mk s=sbnSaMi] at (#1) {};}
+\expandafter\def\csname sbnmk@PTB\endcsname#1{\node[mk ^=sbnPTB, yshift=0.5bp] at (#1) {};}
+\expandafter\def\csname sbnmk@MIMIC\endcsname#1{\node[mk D=sbnMIMIC] at (#1) {};}
+\expandafter\def\csname sbnmk@REDS\endcsname#1{\node[mk v=sbnREDS, yshift=-0.5bp] at (#1) {};}
+\expandafter\def\csname sbnmk@SaMiThree\endcsname#1{% plus (P)
+  \draw[sbnSaMiThree, line width=1.6bp] ($(#1)+(-2.9bp,0)$) -- ++(5.8bp,0) ($(#1)+(0,-2.9bp)$) -- ++(0,5.8bp);}
+\expandafter\def\csname sbnmk@ELSA\endcsname#1{% cross (X)
+  \draw[sbnELSA, line width=1.6bp] ($(#1)+(-2.4bp,-2.4bp)$) -- ++(4.8bp,4.8bp) ($(#1)+(-2.4bp,2.4bp)$) -- ++(4.8bp,-4.8bp);}
+\expandafter\def\csname sbnmk@Eone\endcsname#1{\node[mk o=sbnEone] at (#1) {};}
+\expandafter\def\csname sbnmk@Anchor\endcsname#1{\node[mk s=sbnAnchor] at (#1) {};}
+\expandafter\def\csname sbnmk@Entry\endcsname#1{\node[mk entry] at (#1) {};}
+\newcommand{\sbninlinemark}[1]{\tikz[baseline=-0.36ex]{\sbnmark{#1}{0,0}\path (-3.6bp,-3.6bp) (3.6bp,3.6bp);}}
+
+% Vertical ellipsis drawn as three dots (the face has no U+22EE) at (#1).
+\newcommand{\sbnvdots}[2][sbnInkTwo]{%
+  \foreach \sbnd in {-2.6bp,0bp,2.6bp}{\fill[#1] ($(#2)+(0,\sbnd)$) circle (0.55bp);}}
+
+% A stylised one-beat ECG trace (P, QRS, T) of width #4 and height #5 starting at (#2,#3).
+\newcommand{\sbnbeat}[5][sbnInk]{%
+  \draw[#1, line width=0.6bp, line join=round, line cap=round]
+    ($(#2,#3)$) -- ++(0.10*#4,0)
+    .. controls ++(0.04*#4,0.16*#5) and ++(-0.04*#4,0.16*#5) .. ++(0.12*#4,0)
+    -- ++(0.06*#4,0) -- ++(0.03*#4,-0.12*#5) -- ++(0.04*#4,0.95*#5) -- ++(0.04*#4,-1.15*#5)
+    -- ++(0.03*#4,0.32*#5) -- ++(0.10*#4,0)
+    .. controls ++(0.06*#4,0.32*#5) and ++(-0.06*#4,0.32*#5) .. ++(0.18*#4,0)
+    -- ++(0.26*#4,0);}
+
+% Outcome tags of the S4C flow (generated macros call these). Neutral greys only: colour in the diagrams stays
+% reserved for models and cohorts (figstyle rule); the four kinds differ in fill and rule, legible in greyscale.
+\newcommand{\sbnoutbox}[4][\sbnlw]{{\setlength{\fboxsep}{1bp}\setlength{\fboxrule}{#1}%
+  \fcolorbox{#2}{#3}{\vphantom{Ag}#4}}}
+\newcommand{\sbnoutpass}[1]{\sbnoutbox{sbnInk}{sbnInk}{\textcolor{white}{\bfseries #1}}}
+\newcommand{\sbnouttiertwo}[1]{\sbnoutbox{sbnInkTwo}{sbnInkTwo}{\textcolor{white}{#1}}}
+\newcommand{\sbnoutfail}[1]{\sbnoutbox{sbnRule}{white}{\textcolor{sbnInkTwo}{#1}}}
+\newcommand{\sbnoutveto}[1]{\sbnoutbox[\sbnlwemph]{sbnInk}{sbnPaperTwo}{\textcolor{sbnInk}{#1}}}

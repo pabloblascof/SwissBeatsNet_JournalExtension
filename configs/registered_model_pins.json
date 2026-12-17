@@ -1,0 +1,10 @@
+{
+  "what": "sha256 pins of the registered model folder (D-053 option c). Copied from docs/journal/REGISTRATION.md section 2 (tag registration-v1) and data/manifests/good_disco.json; tests/test_submission_modes.py checks they still agree. src/container/submission.py refuses to install or load a registered folder whose bytes differ.",
+  "registration": "docs/journal/REGISTRATION.md section 2, tag registration-v1",
+  "files": {
+    "journal_manifest.json": "e812b7990c4a5ba1b6af15268f9f92cb5788eb5392c617ee0175952f080f2476",
+    "head_final.pt": "ec6078bddfe8834fb7b8face26fe8e9feacc10af562b74c4f78f3a1f9a1251c9",
+    "export.json": "1e810fe120282a905e2118849d7a26a3750c1b0e8f6abc8003eba2ac187ad0f2"
+  },
+  "good_disco_sha256": "1d0e76df2dc654ed25a5a07e6872cd6f713691ddb22e777f7877f74a252be1b0"
+}

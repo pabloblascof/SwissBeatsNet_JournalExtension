@@ -1,0 +1,45 @@
+# S4C wave C, Track B W3 `soup` (amendment C1 item 7, D-089; R8 §3.3): the anchor head recipe on the
+# frozen features of own_soup_e1m0_f3_s0 = 1/2 E1 + 1/2 arm M seed 0 (scripts/experiments/soup_encoder.py),
+# one slot, inner fold 3 of the fold's pool. Generated; regenerate, do not edit.
+run_name: own_inner3_soup
+task: S4.C
+model: own_soup_e1m0_f3_s0
+objective: mse_align
+beta: 1.0
+label_policy: any_positive
+outer_fold: 3
+head:
+  kind: non_linear
+  base_lr: 0.001
+  batch_size: 100
+  weight_decay: 0.05
+  epochs: 1
+  warmup_epochs: 50
+  schedule_epochs: 50
+  balanced: true
+  drop_last: true
+  dropout: 0.3
+  select_metric: null
+eval:
+  battery: true
+  metrics:
+  - tpr_at_5
+  - auroc
+  - auprc
+  n_bootstrap: 1000
+  ci_permutations: 16
+  point_permutations: 10000
+  interior_point_permutations: 1000
+  n_jobs: 8
+  p3_replicates: 5
+  p3_prevalence: 0.02
+  p4_max_train: 20000
+splits: configs/splits/frozen_splits.json
+metadata: data/cache/metadata.parquet
+features_root: data/cache/features
+feature_kind: cls
+results_root: results/runs
+registry_path: null
+provisional: false
+inner_eval_fold: 3
+split_suffix: c_soup

@@ -1,0 +1,47 @@
+# model_v2b slot `m1` (S4C_IMPROVE.md §4, DECISIONS.md D-087): the anchor head recipe
+# (configs/anchor_rebaseline.yaml, unchanged: 12 per-lead non-linear heads on CLS, one epoch,
+# balanced sampler, any_positive labels) on the frozen features of arm M seed 1,
+# own_m_mse_per_lead_b1_ext_s1 (MIMIC-IV-ECG only; final as it is), fitted on every labelled
+# record by scripts/container/fit_final.py (seed 0, as model_v2). Never run by src/run.py: an
+# all-folds head has no held-out number (its fold-wise numbers are the
+# own_outer_own_m_mse_per_lead_b1_ext_s1_f<k>_s<h> runs).
+run_name: own_final_m_s1
+task: S7
+model: own_m_mse_per_lead_b1_ext_s1
+objective: mse_align
+beta: 1.0
+label_policy: any_positive
+outer_fold: 0
+head:
+  kind: non_linear
+  base_lr: 0.001
+  batch_size: 100
+  weight_decay: 0.05
+  epochs: 1
+  warmup_epochs: 50
+  schedule_epochs: 50
+  balanced: true
+  drop_last: true
+  dropout: 0.3
+  select_metric: null
+eval:
+  battery: true
+  metrics:
+  - tpr_at_5
+  - auroc
+  - auprc
+  n_bootstrap: 1000
+  ci_permutations: 16
+  point_permutations: 10000
+  interior_point_permutations: 1000
+  n_jobs: 8
+  p3_replicates: 5
+  p3_prevalence: 0.02
+  p4_max_train: 20000
+splits: configs/splits/frozen_splits.json
+metadata: data/cache/metadata.parquet
+features_root: data/cache/features
+feature_kind: cls
+results_root: results/runs
+registry_path: null
+provisional: false

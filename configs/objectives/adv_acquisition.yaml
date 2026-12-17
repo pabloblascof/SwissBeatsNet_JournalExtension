@@ -1,0 +1,42 @@
+# S4.2 alignment against acquisition variation (PLAN.md S4.2). Same anchor
+# recipe as the S4.1 sweep (ViT-B patch 50, mask_ratio 0.9, batch 100,
+# lr 1e-4*batch/256, wd 0.05, warm-up + cosine, grad clip 1.0, bf16 autocast);
+# seed / outer_fold / adv_weight / aug_prob are CLI overrides. Total loss =
+# recon + beta * align(base_objective) + adv_weight * CE(adversary(GRL(pooled)), target).
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+probe_batch: 400
+num_workers: 4
+device: cuda:0
+encoder_mode: per_lead
+base_objective: none
+beta: 0.0
+beta_schedule: constant
+adv_hidden: 256
+adv_lambda: 1.0
+name: adv_acquisition
+objective: adv_acquisition
+# NEGATIVE CONTROL 2 -- the instructive one, because it looks like it should
+# work. The adversary predicts the OBSERVED acquisition parameters: the joint
+# (sampling-rate bucket 400/500 Hz, duration bucket <8 s / 8-10 s / >=10 s)
+# id from the WFDB headers via metadata.parquet (six cells, four occupied).
+# But CODE-15% and SaMi-Trop are both 400 Hz at 7.3/10.2 s while PTB-XL is
+# 500 Hz at 10 s: rate and duration split Brazil from Europe and nothing else,
+# and PTB-XL is the whole negative class. The (fs, duration) target is
+# therefore a near-perfect proxy for "PTB-XL or not", i.e. for seronegativity,
+# while being unable to separate CODE from SaMi-Trop -- the contrast that
+# carries the positive label. Conditioning on an observed acquisition variable
+# is conditioning on the label (project constraint 3). Expected: provenance
+# probe down, P3 detection down. The synthesised arm exists because this one
+# cannot work.
+adv_weight: 0.1
+adv_lambda_schedule: dann

@@ -1,0 +1,68 @@
+# S3.10 -- the Jidling et al. (2023) reference implementation
+# (https://github.com/carji475/ecg-chagas @ 26c468b, cloned to
+# data/external/ecg-chagas, not committed) run under our frozen splits and
+# metric module by src/baselines/train_jidling.py.
+#
+# The network is the reference's own resnet.py (imported from the clone); the
+# input is its native one (data/cache/signals_400hz_4096.f32 built by
+# src/data/signals_jidling.py: 400 Hz, 4096 samples, mV, zero-padded). The
+# recipe is the one run_code.py passes to train.py for the paper: batch 32
+# (half SaMi-Trop), Adam 1e-3 with weight decay 1e-3, dropout 0.5, plain BCE,
+# ReduceLROnPlateau(patience 10, factor 0.1) on the validation loss, stop when
+# lr < 1e-7 or at 200 epochs. No pretrained (Zenodo) weights.
+#
+# Adapted (docs/journal/S3_10_JIDLING_NOTES.md): validation is inner fold
+# seed % 4 of the training pool, never the reporting fold; the checkpoint is
+# chosen on its P2 near-normal TPR@5% (project rule 6), the validation loss
+# drives only the scheduler and the stop rule. Eval block = the anchor's.
+
+run_name: baseline_jidling_ref
+task: S3.10
+model: baseline_jidling_ref
+objective: supervised
+beta: null
+label_policy: any_positive      # D-025
+outer_fold: 0                   # overridden by --outer-fold
+
+jidling:
+  signals: data/cache/signals_400hz_4096.f32
+  reference_repo: data/external/ecg-chagas
+  reference_commit: 26c468b8b86d4658adcf28399ba5d376490681ca
+  epochs: 200
+  batch_size: 32
+  batch_ratio: 0.5
+  lr: 1.0e-3
+  weight_decay: 1.0e-3
+  lr_patience: 10
+  lr_factor: 0.1
+  min_lr: 1.0e-7
+  dropout_rate: 0.5
+  kernel_size: 17
+  net_filter_size: [64, 128, 196, 256, 320]
+  net_seq_length: [4096, 1024, 256, 64, 16]
+  stream1_source: SaMi-Trop
+  val_ratio: 2.0
+  select_metric: p2_near_normal
+  val_permutations: 100
+  num_workers: 4
+  eval_batch_size: 512
+
+eval:
+  battery: true
+  metrics: [tpr_at_5, auroc, auprc]
+  n_bootstrap: 1000
+  ci_permutations: 16
+  point_permutations: 10000          # official count: outer_fold_all, cohort_*
+  interior_point_permutations: 1000  # P2-P5 frames and scalars
+  n_jobs: 8
+  p3_replicates: 5
+  p3_prevalence: 0.02
+  p4_max_train: 20000
+
+splits: configs/splits/frozen_splits.json
+metadata: data/cache/metadata.parquet
+features_root: data/cache/features
+feature_kind: cls
+results_root: results/runs
+registry_path: null
+provisional: false

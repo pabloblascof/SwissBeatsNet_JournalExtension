@@ -1,0 +1,44 @@
+# S4X head fit (anchorhead) on the features of pretraining run adv_synth_per_lead_b0_w0.1_dann_f4_s2.
+# Generated from configs/anchor_rebaseline.yaml by scripts/experiments/s4x_queue.py; regenerate, do not edit.
+run_name: s4x_anchorhead_adv_synth_per_lead_b0_w0.1_dann_f4_s2
+task: S4X
+model: adv_synth_per_lead_b0_w0.1_dann_f4_s2
+objective: adv_synth_w0.1
+beta: 0.0
+label_policy: any_positive
+outer_fold: 0
+head:
+  kind: non_linear
+  base_lr: 0.001
+  batch_size: 100
+  weight_decay: 0.05
+  epochs: 1
+  warmup_epochs: 50
+  schedule_epochs: 50
+  balanced: true
+  drop_last: true
+  dropout: 0.3
+  select_metric: null
+  demographics: false
+eval:
+  battery: true
+  metrics:
+  - tpr_at_5
+  - auroc
+  - auprc
+  n_bootstrap: 1000
+  ci_permutations: 16
+  point_permutations: 10000
+  interior_point_permutations: 1000
+  n_jobs: 8
+  p3_replicates: 5
+  p3_prevalence: 0.02
+  p4_max_train: 20000
+splits: configs/splits/frozen_splits.json
+metadata: data/cache/metadata.parquet
+features_root: data/cache/features
+feature_kind: cls
+results_root: results/runs
+registry_path: null
+provisional: false
+split_suffix: s4x_anchorhead

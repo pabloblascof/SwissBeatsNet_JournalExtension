@@ -1,0 +1,3309 @@
+{
+ "description": "Structured per-team records of the George B. Moody PhysioNet Challenge 2025 entries (Chagas from ECG), transcribed from each team's Computing in Cardiology 2025 paper (read in full, 2026-10-20). Scores are NOT stored here: join on `registry_model` with the registry rows of task=external_published (D-044/D-045).",
+ "compiled": "2026-10-20",
+ "leaderboard_source": "data/external/challenge_2025_results.tsv sha256 0efddb6719230a6877206fda5f6d9d75da4b615a5a9e6483fb7d0b0b5301661c",
+ "proceedings": "https://www.cinc.org/archives/2025/ (index parsed 2026-10-20; PDFs at https://cinc.org/archives/2025/pdf/CinC2025-<ID>.pdf)",
+ "tags": {
+  "V": "read in the primary source (CinC paper PDF)",
+  "S": "secondary source",
+  "U": "unverified"
+ },
+ "vocabulary": {
+  "family": [
+   "transformer",
+   "cnn",
+   "cnn_recurrent",
+   "cnn_transformer",
+   "mixed",
+   "features_ml",
+   "recurrent",
+   "unknown"
+  ],
+  "pretraining": [
+   "ssl",
+   "supervised",
+   "none",
+   null
+  ],
+  "encoder_regime": [
+   "frozen",
+   "fine_tuned",
+   "lp_then_ft",
+   "lora",
+   "distillation",
+   "scratch",
+   "n/a",
+   null
+  ],
+  "code15_labels": [
+   "used",
+   "used_subset",
+   "negatives_only",
+   "ignored_unlabelled",
+   "not_used"
+  ],
+  "label_handling": [
+   "none",
+   "soft_or_smoothed_code15",
+   "patient_vote_soft",
+   "clinical_soft_negatives",
+   "source_weighting",
+   "confidence_filtering",
+   "relabel_normal_ecg",
+   "semi_supervised",
+   "noise_robust_regulariser",
+   "four_class_normal_abnormal",
+   "source_subset_ensemble"
+  ],
+  "imbalance": [
+   "pos_weight",
+   "oversampling",
+   "balanced_sampling",
+   "undersampling",
+   "focal",
+   "ldam",
+   "hard_mining",
+   "cascade_filtering"
+  ]
+ },
+ "field_notes": {
+  "pretraining_external_data": "the encoder was pretrained on data beyond the three Challenge training corpora",
+  "pretraining_includes_code15": "the pretraining corpus contains CODE-15% (or the full CODE it is drawn from); null = unknown",
+  "metric_aligned_loss": "a loss term targeting the top of the ranking (ranking/hinge on top-k, percentile or soft-TPR surrogates)",
+  "ensemble_size": "models averaged at inference (1 = single model; per-lead heads of one model are not counted)",
+  "external_data": "any data beyond the three Challenge corpora at any stage, including foundation-model pretraining; null = unknown",
+  "reported": "numbers the team's paper reports (internal CV / hold-out, hidden validation), published figures and not ours; hidden_validation agrees with the registry's REDS-II validation row for every team that reports it (tests/test_s9_competitors.py); hidden-test scores are never stored here",
+  "uncertain_fields": "fields that could not be established from the paper (tag U for those fields)",
+  "duration_invariant_input": "POST HOC (added after the first feature analysis): every training and inference input is a window cut from inside the record, with no zero-padding and no time-axis stretching, so record length cannot reach the model (CODE-15%/SaMi-Trop records are 7.3 or 10.2 s, PTB-XL 10 s); null = not stated or hand-crafted features over the whole record"
+ },
+ "entries": [
+  {
+   "team": "Biomed-Cardio",
+   "submission_id": 2372,
+   "cinc_id": 19,
+   "rank": 1,
+   "ranked": true,
+   "registry_model": "published_Biomed_Cardio",
+   "paper": {
+    "title": "Detecting Chagas Disease Using a Vision Transformer-based ECG Foundation Model",
+    "first_author": "Van Santvliet",
+    "doi": "10.22489/CinC.2025.019",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-019.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "transformer",
+    "architecture": "1-D ViT (ST-MEM-style MAE; 12 encoder / 4 decoder blocks, patch 50); features average-pooled over all 12 encoder layers (post-pretraining pooling aggregation); MLP head (512)",
+    "pretraining": "ssl",
+    "foundation_model": "ECG-Soup ViT (Nguyen et al., arXiv:2509.00102)",
+    "pretraining_corpus": "400,365 ECGs (paper: CODE-15% and PTB-XL appear in both pretraining and fine-tuning)",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": true,
+    "encoder_regime": "lp_then_ft",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "soft_or_smoothed_code15"
+    ],
+    "imbalance": [
+     "pos_weight",
+     "oversampling"
+    ],
+    "loss": "weighted BCE (positive weight 5)",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "powerline_augmentation"
+    ],
+    "fs_hz": 100,
+    "leads": 12,
+    "duration_policy": "random crop 5.65-10 s + shift, zero-pad to 10 s",
+    "filtering": null,
+    "augmentation": [
+     "powerline 50/60 Hz (SNR 15-30 dB, harmonics, p=0.5)",
+     "crop",
+     "shift"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "80/20 internal holdout, best top-5% TPR",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.49,
+    "internal_note": "5-fold CV (frozen backbone 0.381)",
+    "hidden_validation": 0.445
+   },
+   "sources": [
+    "CinC 2025 paper 019 (https://cinc.org/archives/2025/pdf/CinC2025-019.pdf)"
+   ],
+   "followups": [
+    "arXiv:2509.00102 (ECG-Soup backbone)"
+   ],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Soft labels 0.8/0.2 on CODE-15% only; demographic encoder shifts and scales the features (FiLM-like); head-only 2,000 iterations then full fine-tuning 12,000 iterations. Hidden validation rose from 0.395 to 0.445 across the tweaks while internal CV moved by 2.7%."
+  },
+  {
+   "team": "DlaskaLabMUI",
+   "submission_id": 2729,
+   "cinc_id": 236,
+   "rank": 2,
+   "ranked": true,
+   "registry_model": "published_DlaskaLabMUI",
+   "paper": {
+    "title": "Transformer-xLSTM Ensembles for ECG-based Chagas Disease Detection",
+    "first_author": "Nicolson",
+    "doi": "10.22489/CinC.2025.236",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-236.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "mixed",
+    "architecture": "MAE ViT-Base (86M) and ViT-Large (177M; single-lead patches, attention over time and leads, CLS) + xECG (xLSTM, 57M)",
+    "pretraining": "ssl",
+    "foundation_model": "own MAE ViTs; xECG (arXiv:2509.10151)",
+    "pretraining_corpus": "full CODE (8M ECGs, TNMG); xECG also INCART, Chapman, Ningbo",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": true,
+    "encoder_regime": "fine_tuned",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "soft_or_smoothed_code15"
+    ],
+    "imbalance": [
+     "oversampling"
+    ],
+    "loss": "BCE with label smoothing alpha=0.2 on CODE-15% only; oversampling to 5% prevalence",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": "random crop/pad 7.32-7.68 s (transformers); 10 s (xECG)",
+    "filtering": "0.5-60 Hz bandpass, lead-wise z-score (transformers)",
+    "augmentation": [
+     "drop-lead",
+     "jitter",
+     "amplitude scaling",
+     "baseline shuffle (xECG)"
+    ],
+    "ensemble_size": 5,
+    "ensemble_type": "heterogeneous",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "patient split 85.5/4.5/10; internal validation and test",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_test": 0.511,
+    "hidden_validation": 0.44
+   },
+   "sources": [
+    "CinC 2025 paper 236 (https://cinc.org/archives/2025/pdf/CinC2025-236.pdf)"
+   ],
+   "followups": [
+    "arXiv:2509.10151 (BenchECG/xECG)"
+   ],
+   "tag": "V",
+   "uncertain_fields": [
+    "fs_hz (400 Hz, 150 Hz and 100 Hz for the three backbones)"
+   ],
+   "notes": "Five logit-averaged models (Base ViT, Large ViT x2 seeds, two xECG). Ensembling five Model-1s gained +0.026 on hidden validation. Gains on the internal test set 'did not translate well' to hidden validation."
+  },
+  {
+   "team": "AIChagas",
+   "submission_id": 2111,
+   "cinc_id": 100,
+   "rank": 3,
+   "ranked": true,
+   "registry_model": "published_AIChagas",
+   "paper": {
+    "title": "Managing Label Uncertainty in the Detection of Chagas Disease from the ECG",
+    "first_author": "Hong",
+    "doi": "10.22489/CinC.2025.100",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-100.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "1-D ResNet (Ribeiro 2020 / Jidling 2023 lineage, 4 residual blocks)",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "patient_vote_soft",
+     "clinical_soft_negatives"
+    ],
+    "imbalance": [
+     "pos_weight"
+    ],
+    "loss": "BCE + 2.5 x margin ranking loss on the hardest 20% of negatives per batch; positive weight 10",
+    "metric_aligned_loss": true,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "bandpass_0.5-60Hz",
+     "duration_augmentation"
+    ],
+    "fs_hz": 409.6,
+    "leads": 12,
+    "duration_policy": "10 s / 4,096 samples; random symmetric masking of 0-1.5 s at both ends 'to simulate shorter signals'",
+    "filtering": "Butterworth 0.5-60 Hz; amplitude scale of CODE-15% and SaMi-Trop 'reverted by 2'",
+    "augmentation": [
+     "start/end masking",
+     "baseline wander",
+     "amplitude",
+     "time warp",
+     "Gaussian noise",
+     "random occlusion"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "four internal sets (All, PTBvsSaMi, Chagas 5%, CODE-15%); selection prioritised PTBvsSaMi and Chagas 5%",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_all": 0.402,
+    "hidden_validation": 0.36
+   },
+   "sources": [
+    "CinC 2025 paper 100 (https://cinc.org/archives/2025/pdf/CinC2025-100.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Soft label c = 0.51 y + 0.49 pos/total over a patient's reports; negatives with RBBB +0.15 (+0.25 with AVB or AF), capped at 0.49. Ablation on 'All': Jidling baseline 0.306, +augmentation 0.375, +soft labels 0.379, +ranking 0.381, +hard negatives 0.402. Single model."
+  },
+  {
+   "team": "ISIBrno-AIMT",
+   "submission_id": 2388,
+   "cinc_id": 132,
+   "rank": 4,
+   "ranked": true,
+   "registry_model": "published_ISIBrno_AIMT",
+   "paper": {
+    "title": "Knowledge Distillation from General Multi-Objective ECG Classification Model for Chagas Disease Detection in 12-Lead ECGs",
+    "first_author": "Nejedly",
+    "doi": "10.22489/CinC.2025.132",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-132.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "U-Net teacher (28 PhysioNet-2021 classes + P/QRS/T segmentation + SNR) distilled into ResNet students with multi-head attention",
+    "pretraining": "supervised",
+    "foundation_model": "own multi-objective U-Net teacher",
+    "pretraining_corpus": ">1M public ECGs: CPSC2018, MIMIC-IV-ECG (800k), Chapman+Ningbo, Georgia, HEFEI, CODE-15, SaMi-Trop, PTB-XL, Shandong; LUDB and PTB-XL soft-seg for segmentation",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": true,
+    "encoder_regime": "distillation",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [],
+    "loss": "CE (Chagas) + BCE distillation of the teacher's 28 outputs",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "bandpass_le_47Hz"
+    ],
+    "fs_hz": 500,
+    "leads": 12,
+    "duration_policy": "crop/zero-pad to 8,192 samples (~16 s)",
+    "filtering": "bandpass 1-47 Hz (explicitly against 50 vs 60 Hz powerline); per-channel z-score",
+    "augmentation": [
+     "Gaussian noise",
+     "zeroed pauses",
+     "impulse noise",
+     "saturation"
+    ],
+    "ensemble_size": 5,
+    "ensemble_type": "kfold",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "5-fold CV",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_validation": 0.558,
+    "hidden_validation": 0.458
+   },
+   "sources": [
+    "CinC 2025 paper 132 (https://cinc.org/archives/2025/pdf/CinC2025-132.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Students pretrained locally for 12 epochs and trained one epoch in the container. The authors note unofficial-phase scores 'nearing a perfect 1.0', suggesting data bias."
+  },
+  {
+   "team": "Ahus AIM",
+   "submission_id": 2538,
+   "cinc_id": 298,
+   "rank": 5,
+   "ranked": true,
+   "registry_model": "published_Ahus_AIM",
+   "paper": {
+    "title": "Biomarker-Based Pretraining for Chagas Disease Screening in Electrocardiograms",
+    "first_author": "Stenhede",
+    "doi": "10.22489/CinC.2025.298",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-298.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "InceptionTime (6 blocks, kernels 9/19/39)",
+    "pretraining": "supervised",
+    "foundation_model": "own biomarker-pretrained InceptionTime",
+    "pretraining_corpus": "MIMIC-IV-ECG linked to MIMIC-IV laboratory values: 523,275 ECGs, 11 biomarkers as 100-bin percentile classification",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "fine_tuned",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop"
+    ],
+    "uses_ptbxl": false,
+    "code15_labels": "used",
+    "label_handling": [
+     "patient_vote_soft"
+    ],
+    "imbalance": [],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 400,
+    "leads": 8,
+    "duration_policy": "random 2-s snippet (training); ten overlapping 2-s segments (inference)",
+    "filtering": "per-snippet z-score; leads I, II, III, aVR dropped",
+    "augmentation": [],
+    "ensemble_size": 5,
+    "ensemble_type": "kfold",
+    "tta": true,
+    "per_lead_model": false,
+    "selection": "5-fold CV, lowest validation loss",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": true
+   },
+   "reported": {
+    "internal_cv": 0.439,
+    "hidden_validation": 0.412
+   },
+   "sources": [
+    "CinC 2025 paper 298 (https://cinc.org/archives/2025/pdf/CinC2025-298.pdf)"
+   ],
+   "followups": [
+    "arXiv:2604.09782",
+    "github.com/Ahus-AIM/physionet-challenge-2025"
+   ],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "PTB-XL not used in fine-tuning (paper Table 2). CODE-15% patients with conflicting labels get the patient's average positive proportion. 'Larger models resulted in better cross-validated scores ... but not on the hidden validation set.' Weights and code released."
+  },
+  {
+   "team": "cardio_Basel25",
+   "submission_id": 2797,
+   "cinc_id": 42,
+   "rank": 6,
+   "ranked": true,
+   "registry_model": "published_cardio_Basel25",
+   "paper": {
+    "title": "Detection of Chagas Disease Using Digital Electrocardiogram by Deep Transfer Learning of the InceptionTime Model",
+    "first_author": "Champetier",
+    "doi": "10.22489/CinC.2025.042",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-042.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "InceptionTime (2 residual blocks x 3 inception modules)",
+    "pretraining": "supervised",
+    "foundation_model": "InceptionTime of Buscher et al. (emergency-department ECG cohort)",
+    "pretraining_corpus": "large emergency-department ECG cohort (Buscher et al.)",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "lp_then_ft",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [],
+    "loss": "penalised BCE: 0.66 BCE + 0.34 x penalty on positives below the batch 95th percentile",
+    "metric_aligned_loss": true,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "bandpass_le_47Hz"
+    ],
+    "fs_hz": 200,
+    "leads": 12,
+    "duration_policy": "random 5-s segment; five random 5-s segments at inference",
+    "filtering": "Butterworth 1-47 Hz, z-score",
+    "augmentation": [
+     "lead masking",
+     "temporal masks",
+     "Gaussian noise"
+    ],
+    "ensemble_size": 3,
+    "ensemble_type": "kfold",
+    "tta": true,
+    "per_lead_model": false,
+    "selection": "5-fold CV, top-3 fold models",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": true
+   },
+   "reported": {
+    "internal_cv": 0.42,
+    "hidden_validation": 0.382
+   },
+   "sources": [
+    "CinC 2025 paper 042 (https://cinc.org/archives/2025/pdf/CinC2025-042.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [
+    "pretraining_includes_code15 (Buscher cohort composition not stated)"
+   ],
+   "notes": "Age and sex concatenated before two small FC layers. ECGFounder and ECG-FM were tried and abandoned (unstable training or overfitting)."
+  },
+  {
+   "team": "CinCo Amigos",
+   "submission_id": 2686,
+   "cinc_id": 158,
+   "rank": 7,
+   "ranked": true,
+   "registry_model": "published_CinCo_Amigos",
+   "paper": {
+    "title": "Two-Stage Domain Adversarial Learning to Identify Chagas Disease from ECG and Patient Demographic Data",
+    "first_author": "Wang",
+    "doi": "10.22489/CinC.2025.158",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-158.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "SEResNet18 encoder + Meta Net (age, sex); task head + domain head",
+    "pretraining": "supervised",
+    "foundation_model": null,
+    "pretraining_corpus": "CODE-15%",
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": true,
+    "encoder_regime": "frozen",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "noise_robust_regulariser"
+    ],
+    "imbalance": [
+     "focal",
+     "ldam"
+    ],
+    "loss": "stage 1: LMFLoss (focal + LDAM) + ELR + DANN; stage 2: LMFLoss on the high-quality corpora",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": true,
+    "acquisition_handling": [
+     "notch",
+     "bandpass_le_47Hz",
+     "domain_adversarial_external"
+    ],
+    "fs_hz": 500,
+    "leads": 12,
+    "duration_policy": null,
+    "filtering": "bandpass 1-30 Hz; notch 50 and 60 Hz; z-score",
+    "augmentation": [
+     "Gaussian noise",
+     "scaling",
+     "shift",
+     "drop/cutout",
+     "lead mixing",
+     "time warp"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "local validation",
+    "external_data": true,
+    "stage_external_data": "CPSC, PTB and Ningbo (PhysioNet 2021) as unlabelled DANN domains in stage 1",
+    "duration_invariant_input": null,
+    "notes_2026_11_16": "stage 1 is supervised pretraining on CODE-15% with noise-robust and domain-adversarial losses; the encoder is then frozen (paper, Stage 1 and fine-tune stage)"
+   },
+   "reported": {
+    "internal_validation": 0.627,
+    "hidden_validation": 0.338
+   },
+   "sources": [
+    "CinC 2025 paper 158 (https://cinc.org/archives/2025/pdf/CinC2025-158.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [
+    "duration_policy (not stated)"
+   ],
+   "notes": "Stage 1 trains on CODE-15% with a DANN whose domains are CODE-15% and label-discarded external datasets (CPSC, PTB, Ningbo). Ranked entry: SEResNet18 frozen in stage 2 (only the head trained on the smaller, high-quality data). Best ELSA-Brasil score of all entries. ECGNeXt encoders scored 0.71-0.83 locally but 0.23-0.29 on hidden validation, frozen or not; SEResNet18 hidden validation: fine-tuned 0.231, feature-distilled 0.234, frozen 0.338 (ranked)."
+  },
+  {
+   "team": "chagas_detector",
+   "submission_id": 2531,
+   "cinc_id": 416,
+   "rank": 8,
+   "ranked": true,
+   "registry_model": "published_chagas_detector",
+   "paper": {
+    "title": "Finetuning Foundational ECG Models to Detect Chagas Disease",
+    "first_author": "Nguyen",
+    "doi": "10.22489/CinC.2025.416",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-416.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "transformer",
+    "architecture": "ECG-FM (wav2vec 2.0, 90.4M) + MLP head with age and sex",
+    "pretraining": "ssl",
+    "foundation_model": "ECG-FM, MIMIC-IV-ECG fine-tuned checkpoint (arXiv:2408.05178)",
+    "pretraining_corpus": "1.5M ECGs (MIMIC-IV-ECG v1.0 + PhysioNet 2021 per the ECG-FM release)",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "frozen",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "notch"
+    ],
+    "fs_hz": 500,
+    "leads": 12,
+    "duration_policy": "10 s, pad/truncate the end",
+    "filtering": "NeuroKit2 0.5 Hz high-pass + powerline filter",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "stratified 80/10/10; checkpoint by internal challenge score",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_test": 0.426,
+    "hidden_validation": 0.323
+   },
+   "sources": [
+    "CinC 2025 paper 416 (https://cinc.org/archives/2025/pdf/CinC2025-416.pdf)",
+    "ECG-FM README (github.com/bowang-lab/ECG-FM): pretrained on MIMIC-IV-ECG v1.0 and PhysioNet 2021 v1.0.3"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Frozen 0.426 vs unfrozen 0.342 internally. PTB-XL + SaMi-Trop only: internal 0.534 but hidden validation 0.081. RBBB/1dAVB multitask 0.349. Percentile ranking loss worse than BCE."
+  },
+  {
+   "team": "AIMED",
+   "submission_id": 2802,
+   "cinc_id": 368,
+   "rank": 9,
+   "ranked": true,
+   "registry_model": "published_AIMED",
+   "paper": {
+    "title": "Lightweight Deep Neural Network for Chagas Disease Screening Using 12-lead ECG signals",
+    "first_author": "Soares",
+    "doi": "10.22489/CinC.2025.368",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-368.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "LiteVGG-11 (depthwise-separable 1-D VGG)",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "balanced_sampling"
+    ],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "bandpass_le_47Hz"
+    ],
+    "fs_hz": 128,
+    "leads": 12,
+    "duration_policy": "crop/zero-pad 10 s",
+    "filtering": "Butterworth 1-40 Hz; channel z-score",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "5-fold CV",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.41,
+    "hidden_validation": 0.372
+   },
+   "sources": [
+    "CinC 2025 paper 368 (https://cinc.org/archives/2025/pdf/CinC2025-368.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Monte Carlo dropout (T=10); the ranked entry uses the MC-dropout mean (strategy II), not the lower-confidence bound z - 0.5 sigma (strategies IV-V were evaluated but not selected). No augmentation."
+  },
+  {
+   "team": "Chagas_UBT",
+   "submission_id": 2660,
+   "cinc_id": 126,
+   "rank": 10,
+   "ranked": true,
+   "registry_model": "published_Chagas_UBT",
+   "paper": {
+    "title": "Sequential Deep Learning for Chagas Disease Screening: A CNN-BiLSTM Approach with an Attention Mechanism",
+    "first_author": "Jelodari Mamaghani",
+    "doi": "10.22489/CinC.2025.126",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-126.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn_recurrent",
+    "architecture": "3-layer CNN stem -> 2-layer BiLSTM -> additive attention",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "source_weighting"
+    ],
+    "imbalance": [
+     "focal",
+     "oversampling"
+    ],
+    "loss": "focal (alpha 0.25, gamma 2); sampler x2 for SaMi-Trop and PTB-XL",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "10 s centre-crop / zero-pad",
+    "filtering": "per-lead z-score",
+    "augmentation": [
+     "shift +-0.5 s",
+     "amplitude",
+     "lead dropout",
+     "Gaussian noise",
+     "mixup"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "single stratified split; internal holdout 100 SaMi-Trop vs 100 PTB-XL",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "hidden_validation": 0.343
+   },
+   "sources": [
+    "CinC 2025 paper 126 (https://cinc.org/archives/2025/pdf/CinC2025-126.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Metadata excluded ('only minor benefits'). No relabelling."
+  },
+  {
+   "team": "MIWEAR",
+   "submission_id": 2705,
+   "cinc_id": 477,
+   "rank": 10,
+   "ranked": true,
+   "registry_model": "published_MIWEAR",
+   "paper": {
+    "title": "Foundation Model-Driven High-Confidence Electrocardiogram-Based Chagas Disease Detection",
+    "first_author": "Chen",
+    "doi": "10.22489/CinC.2025.477",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-477.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "ECGFounder (RegNet-style CNN) fully fine-tuned",
+    "pretraining": "supervised",
+    "foundation_model": "ECGFounder (arXiv:2410.04133)",
+    "pretraining_corpus": ">10M ECGs, Harvard-Emory ECG Database, 150 labels",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "fine_tuned",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used_subset",
+    "label_handling": [
+     "confidence_filtering"
+    ],
+    "imbalance": [
+     "pos_weight",
+     "undersampling"
+    ],
+    "loss": "BCE (positive weight neg/pos)",
+    "metric_aligned_loss": false,
+    "demographics_input": null,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "truncate/zero-pad 4,096 samples; records < 2,900 samples excluded",
+    "filtering": "median filtering; per-lead min-max",
+    "augmentation": [
+     "random crop",
+     "lead masking",
+     "amplitude"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "5-fold CV",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.391,
+    "hidden_validation": 0.379
+   },
+   "sources": [
+    "CinC 2025 paper 477 (https://cinc.org/archives/2025/pdf/CinC2025-477.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [
+    "demographics_input (ranked ECGFounder entry; the ResNet-s50-d variant used age and sex)"
+   ],
+   "notes": "Ranked entry is the standalone ECGFounder; the equal-weight fusion with EfficientNet-B0 and ResNet-18 scored lower on hidden validation (0.368). Confidence curation: 5-fold ResNet-18 out-of-fold probabilities; positives kept if p >= Q5, negatives if p <= Q95; CODE-15% undersampled."
+  },
+  {
+   "team": "Cha-Cha-Chagas",
+   "submission_id": 2183,
+   "cinc_id": 179,
+   "rank": 12,
+   "ranked": true,
+   "registry_model": "published_Cha_Cha_Chagas",
+   "paper": {
+    "title": "Auxiliary Pretraining and Fine-Tuning Across Heterogeneous Datasets for ECG-Based Chagas Disease Detection",
+    "first_author": "Singstad",
+    "doi": "10.22489/CinC.2025.179",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-179.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "InceptionTime",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop"
+    ],
+    "uses_ptbxl": false,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "balanced_sampling"
+    ],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "duration_crop_common"
+    ],
+    "fs_hz": 100,
+    "leads": 9,
+    "duration_policy": "all records cropped to 7 s (the shortest), explicitly to avoid zero-padding leakage",
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "15% validation; best AUPRC",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": true
+   },
+   "reported": {
+    "internal_auroc": 0.81,
+    "hidden_validation": 0.316
+   },
+   "sources": [
+    "CinC 2025 paper 179 (https://cinc.org/archives/2025/pdf/CinC2025-179.pdf)"
+   ],
+   "followups": [
+    "github.com/Bsingstad/GMC2025"
+   ],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Ranked entry trained on CODE-15% + SaMi-Trop only. Alternatives on hidden validation: CODE-15% auxiliary pretraining + SaMi-Trop/PTB-XL head 0.040; SaMi-Trop + PTB-XL 0.066; CODE-15% only 0.143. Authors: SaMi-vs-PTB-XL training makes 'a dataset classifier rather than a Chagas classifier'."
+  },
+  {
+   "team": "SwissBeatsNet",
+   "submission_id": 2813,
+   "cinc_id": 160,
+   "rank": 12,
+   "ranked": true,
+   "registry_model": "published_SwissBeatsNet",
+   "paper": {
+    "title": "SwissBeatsNet: A Multilead Masked Autoencoder for Chagas Disease Detection",
+    "first_author": "Erlacher",
+    "doi": "10.22489/CinC.2025.160",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-160.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "transformer",
+    "architecture": "ViT-Base per-lead multilead MAE (patch 50, mask 0.9) with inter-lead MSE alignment; 12 per-lead MLP heads on the CLS token, scores averaged",
+    "pretraining": "ssl",
+    "foundation_model": "own per-lead MM-MAE (good_disco)",
+    "pretraining_corpus": "unresolved (D-047): CinC paper states CODE-15% + SaMi-Trop + PTB-XL pooled; author stated MIMIC ECGs",
+    "pretraining_external_data": null,
+    "pretraining_includes_code15": null,
+    "encoder_regime": "frozen",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "oversampling"
+    ],
+    "loss": "BCE, minority oversampling",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 250,
+    "leads": 12,
+    "duration_policy": "2,250 samples (9 s), trim or symmetric zero-pad",
+    "filtering": "0.5 Hz high-pass, 50 Hz removal, lead-wise z-score (measured effective band ~0.5-16 Hz, D-035 addendum)",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": true,
+    "selection": "record-level 80/10/10 (S1/S2)",
+    "external_data": null,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_s2": 0.5,
+    "hidden_validation": 0.425
+   },
+   "sources": [
+    "CinC 2025 paper 160 (https://cinc.org/archives/2025/pdf/CinC2025-160.pdf)",
+    "docs/paper_handoff/11_CINC_PAPER.md",
+    "DECISIONS D-047"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [
+    "pretraining_corpus (D-047)"
+   ],
+   "notes": "Our CinC entry (anchor). Journal re-analysis: docs/paper_handoff/11_CINC_PAPER.md."
+  },
+  {
+   "team": "Bug Busters",
+   "submission_id": 2187,
+   "cinc_id": 250,
+   "rank": 14,
+   "ranked": true,
+   "registry_model": "published_Bug_Busters",
+   "paper": {
+    "title": "A Cascading Multi-Stage Deep Learning Approach for Detecting Chagas Disease from Electrocardiograms",
+    "first_author": "Sandelin",
+    "doi": "10.22489/CinC.2025.250",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-250.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "cascade of 5 CNNs (ResNet18-SE, SimpleCNN, AttentionCNN, SimpleCNN, ResNet18-CBAM) + XGBoost meta-model",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "cascade_filtering"
+    ],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "random 2,048-sample (5.12 s) segments; five random clips at inference",
+    "filtering": "per-lead z-score; no filtering ('decreased performance')",
+    "augmentation": [],
+    "ensemble_size": 5,
+    "ensemble_type": "stacked",
+    "tta": true,
+    "per_lead_model": false,
+    "selection": "80/20 split; XGBoost by 5-fold CV on the validation split",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": true
+   },
+   "reported": {
+    "internal_cv": 0.495,
+    "hidden_validation": 0.369
+   },
+   "sources": [
+    "CinC 2025 paper 250 (https://cinc.org/archives/2025/pdf/CinC2025-250.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "After each stage the 40% most confidently negative training records are removed (positives kept)."
+  },
+  {
+   "team": "Med_YNNU",
+   "submission_id": 2320,
+   "cinc_id": 101,
+   "rank": 15,
+   "ranked": true,
+   "registry_model": "published_Med_YNNU",
+   "paper": {
+    "title": "Res2Net-Transformer Network Framework Integrating Curriculum Learning and Hard Sample Mining for Chagas Disease Detection from ECGs",
+    "first_author": "Huang",
+    "doi": "10.22489/CinC.2025.101",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-101.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn_transformer",
+    "architecture": "Res2Net-SE stage + 2-layer Transformer encoder (~3.2M params)",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "focal",
+     "hard_mining"
+    ],
+    "loss": "focal + 0.1 auxiliary + 0.1 pairwise margin ranking + 0.01 threshold regulariser",
+    "metric_aligned_loss": true,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": "truncate/zero-pad 4,096 samples (no resampling stated)",
+    "filtering": "per-recording z-score",
+    "augmentation": [],
+    "ensemble_size": 5,
+    "ensemble_type": "kfold",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "stratified 5-fold CV",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.203,
+    "hidden_validation": 0.299
+   },
+   "sources": [
+    "CinC 2025 paper 101 (https://cinc.org/archives/2025/pdf/CinC2025-101.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [
+    "fs_hz (native rates apparently kept)"
+   ],
+   "notes": "Curriculum learning (easy 30% first) plus hard-sample mining; auxiliary heads trained with 'proxy constant labels'."
+  },
+  {
+   "team": "PhysioWinn",
+   "submission_id": 2472,
+   "cinc_id": 86,
+   "rank": 16,
+   "ranked": true,
+   "registry_model": "published_PhysioWinn",
+   "paper": {
+    "title": "CNN-Based Chagas Disease Detection with 12-Lead ECG",
+    "first_author": "Dharia",
+    "doi": "10.22489/CinC.2025.086",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-086.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "features_ml",
+    "architecture": "12 NeuroKit2 features per lead (12 x 12 matrix) -> small 2-D CNN",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "n/a",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used_subset",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "focal"
+    ],
+    "loss": "class-weighted focal + pairwise ranking hinge",
+    "metric_aligned_loss": true,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 100,
+    "leads": 12,
+    "duration_policy": "whole record (features)",
+    "filtering": "per-lead min-max; 0.5 Hz high-pass",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "8:1:1 split with 5% positives per split",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {
+    "hidden_validation": 0.33
+   },
+   "sources": [
+    "CinC 2025 paper 086 (https://cinc.org/archives/2025/pdf/CinC2025-086.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "CODE-15% restricted to part 1 of 18. Precordial-lead features most discriminative; RMSSD significant in all leads."
+  },
+  {
+   "team": "CAUETUMN",
+   "submission_id": 2773,
+   "cinc_id": 475,
+   "rank": 17,
+   "ranked": true,
+   "registry_model": "published_CAUETUMN",
+   "paper": {
+    "title": "ResNet-BiGRU with Conditioned Query-Based Cross-Attention and Weighted Loss for Automated Chagas Disease Detection from 12-Lead ECG",
+    "first_author": "Im",
+    "doi": "10.22489/CinC.2025.475",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-475.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn_recurrent",
+    "architecture": "1-D ResNet (3,4,6,3) -> BiGRU; handcrafted QRS features + age + sex as the query of a cross-attention over the BiGRU states",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "source_weighting"
+    ],
+    "imbalance": [
+     "pos_weight"
+    ],
+    "loss": "lambda BCE_alpha + (1-lambda) source-weighted BCE_alpha (alpha 5; wCODE 0.8, wSaMi 2.5, wPTB 7.5)",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 500,
+    "leads": 12,
+    "duration_policy": "clip/zero-pad 10 s (5,000 samples)",
+    "filtering": "per-lead median/IQR; morphological OC/CO baseline filter",
+    "augmentation": [
+     "amplitude",
+     "start shift <= 0.5 s"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "90/10; primary internal set SaMi-Trop + PTB-XL at ~2.5% prevalence",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_eval": 0.512,
+    "hidden_validation": 0.347
+   },
+   "sources": [
+    "CinC 2025 paper 475 (https://cinc.org/archives/2025/pdf/CinC2025-475.pdf)"
+   ],
+   "followups": [
+    "Im et al., Physiol. Meas. 47(7) 075014 (2026), doi:10.1088/1361-6579/ae8b72"
+   ],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": ""
+  },
+  {
+   "team": "ElectroDoChagas",
+   "submission_id": 2608,
+   "cinc_id": 285,
+   "rank": 18,
+   "ranked": true,
+   "registry_model": "published_ElectroDoChagas",
+   "paper": {
+    "title": "A ResNet with CBAM Attention Module Ensemble to Detect Chagas Disease in the ECG: Age, Sex and Database Biases",
+    "first_author": "Sanchez",
+    "doi": "10.22489/CinC.2025.285",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-285.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "ResNet with CBAM (8 residual blocks; channel and temporal attention)",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "oversampling",
+     "focal"
+    ],
+    "loss": "focal - lambda x differentiable soft TPR within the batch top-rho",
+    "metric_aligned_loss": true,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "pad/truncate 3,000 samples (7.5 s)",
+    "filtering": "0.1-50 Hz; spline detrending; standardise",
+    "augmentation": [
+     "Gaussian noise",
+     "lead inversion",
+     "lead permutation"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "splits stratified by database, sex, age and label",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_holdout": 0.361,
+    "hidden_validation": 0.351
+   },
+   "sources": [
+    "CinC 2025 paper 285 (https://cinc.org/archives/2025/pdf/CinC2025-285.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Ranked entry is model 1, a single ResNet trained 10 epochs; the 3-model negative-subset ensemble and the age-split ensemble were not the ranked entry."
+  },
+  {
+   "team": "Leicester Fox",
+   "submission_id": 2791,
+   "cinc_id": 144,
+   "rank": 18,
+   "ranked": true,
+   "registry_model": "published_Leicester_Fox",
+   "paper": {
+    "title": "Classification of Chagas Disease Using Convolutional Neural Network and Random Forest",
+    "first_author": "Qaqos",
+    "doi": "10.22489/CinC.2025.144",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-144.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "multi-scale 1-D CNN (3 conv blocks, GAP, FC)",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used_subset",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "oversampling",
+     "focal"
+    ],
+    "loss": "focal + confidence-calibration loss",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": "each record interpolated to 5,000 samples (time axis stretched)",
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "local CV",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal": 0.45,
+    "hidden_validation": 0.258
+   },
+   "sources": [
+    "CinC 2025 paper 144 (https://cinc.org/archives/2025/pdf/CinC2025-144.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "30% of each source used. A random forest on lead-II features + age/sex was the alternative (unofficial phase only)."
+  },
+  {
+   "team": "Seoul Mates",
+   "submission_id": 2077,
+   "cinc_id": 219,
+   "rank": 18,
+   "ranked": true,
+   "registry_model": "published_Seoul_Mates",
+   "paper": {
+    "title": "Vector Signals from the Heart: A Foundation Model Approach to Chagas Detection",
+    "first_author": "Kim",
+    "doi": "10.22489/CinC.2025.219",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-219.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "transformer",
+    "architecture": "ECG-JEPA ViT (768-d, 12 layers) + linear probe on pooled patch tokens",
+    "pretraining": "ssl",
+    "foundation_model": "ECG-JEPA (arXiv:2410.08559)",
+    "pretraining_corpus": "~180,000 ECGs: Shaoxing (Chapman/Ningbo) + CODE-15% (ECG-JEPA README)",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": true,
+    "encoder_regime": "frozen",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "balanced_sampling"
+    ],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 250,
+    "leads": 8,
+    "duration_policy": "10 s; middle crop if longer, symmetric zero-pad if shorter",
+    "filtering": "none",
+    "augmentation": [],
+    "ensemble_size": 5,
+    "ensemble_type": "kfold",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "5-fold CV; early stopping on challenge score",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.406,
+    "hidden_validation": 0.306
+   },
+   "sources": [
+    "CinC 2025 paper 219 (https://cinc.org/archives/2025/pdf/CinC2025-219.pdf)",
+    "ECG-JEPA README (github.com/sehunfromdaegu/ECG_JEPA): pretraining on Shaoxing + CODE-15%"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Full fine-tuning reached CV 0.497 but hidden validation 0.262, so the frozen linear probe was kept. Same tokenisation as SwissBeatsNet (250 Hz, patch 50)."
+  },
+  {
+   "team": "Medics",
+   "submission_id": 2610,
+   "cinc_id": 11,
+   "rank": 21,
+   "ranked": true,
+   "registry_model": "published_Medics",
+   "paper": {
+    "title": "Detection of Chagas Disease Using Tensor Decomposition and Wavelet Scattering Transform of ECG Signals",
+    "first_author": "Patidar",
+    "doi": "10.22489/CinC.2025.011",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-011.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "features_ml",
+    "architecture": "2,682 features (wavelet scattering on II/V1/V3, statistical, HRV, age, gender) -> RUSBoost (297 trees)",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "n/a",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "undersampling"
+    ],
+    "loss": "RUSBoost",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": "4-s windows (scattering)",
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "internal CV",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {
+    "internal": 0.441,
+    "hidden_validation": 0.266
+   },
+   "sources": [
+    "CinC 2025 paper 011 (https://cinc.org/archives/2025/pdf/CinC2025-011.pdf)"
+   ],
+   "followups": [
+    "Patidar, Physiol. Meas. 47(3) 035008 (2026), doi:10.1088/1361-6579/ae4b82"
+   ],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": ""
+  },
+  {
+   "team": "HeartGoesOut2U",
+   "submission_id": 2829,
+   "cinc_id": 197,
+   "rank": 22,
+   "ranked": true,
+   "registry_model": "published_HeartGoesOut2U",
+   "paper": {
+    "title": "Automated 12-lead ECG Chagas Disease Detection: HuBERT and Multireceptive Field CNN Hybrid Approach",
+    "first_author": "Kisieliute",
+    "doi": "10.22489/CinC.2025.197",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-197.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "transformer",
+    "architecture": "HuBERT-ECG Base + multireceptive-field CNN head",
+    "pretraining": "ssl",
+    "foundation_model": "HuBERT-ECG Base",
+    "pretraining_corpus": "9.1M 12-lead ECGs from 11 datasets (paper); 'four countries' (HuBERT-ECG README)",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": null,
+    "encoder_regime": "lp_then_ft",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "pos_weight",
+     "focal"
+    ],
+    "loss": "focal (gamma 1.5), positive weight 45",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "notch"
+    ],
+    "fs_hz": 100,
+    "leads": 12,
+    "duration_policy": "5-s window (random crop p=0.5 or truncate; zero-pad)",
+    "filtering": "0.5 Hz high-pass; 50 Hz notch; db4 DWT denoising; per-channel [-1,1]",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "80/20 then retrain on all",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": true
+   },
+   "reported": {
+    "internal_cv": 0.364,
+    "hidden_validation": 0.372
+   },
+   "sources": [
+    "CinC 2025 paper 197 (https://cinc.org/archives/2025/pdf/CinC2025-197.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [
+    "pretraining_includes_code15"
+   ],
+   "notes": ""
+  },
+  {
+   "team": "ChagAI",
+   "submission_id": 2745,
+   "cinc_id": 108,
+   "rank": 23,
+   "ranked": true,
+   "registry_model": "published_ChagAI",
+   "paper": {
+    "title": "ChagaL: Low-Rank Adaptation to Detect Chagas Disease from Electrocardiograms",
+    "first_author": "Aublin",
+    "doi": "10.22489/CinC.2025.108",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-108.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "ECG-age ResNet of Lima et al. 2021 (frozen) + LoRA (rank 64) on every convolution",
+    "pretraining": "supervised",
+    "foundation_model": "Lima et al. ECG-age ResNet (Nat Commun 2021)",
+    "pretraining_corpus": "CODE / TNMG, 85% patient-level development split (age regression); the 15% hold-out is CODE-15% (Lima et al. 2021)",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "lora",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "source_subset_ensemble"
+    ],
+    "imbalance": [
+     "oversampling",
+     "focal"
+    ],
+    "loss": "focal",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "notch",
+     "noise_augmentation",
+     "quantisation_harmonisation"
+    ],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "first 4,096 samples; right zero-pad",
+    "filtering": "0.1-30 Hz; notch 50 and 60 Hz; white noise to SNR 20 dB; rescale [0,1] + noise sd 1/1024",
+    "augmentation": [],
+    "ensemble_size": 15,
+    "ensemble_type": "soup",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "90/10 stratified by age, sex, source, label",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal": 0.263,
+    "hidden_validation": 0.259
+   },
+   "sources": [
+    "CinC 2025 paper 108 (https://cinc.org/archives/2025/pdf/CinC2025-108.pdf)",
+    "Lima et al., Nat Commun 12:5117 (2021), doi:10.1038/s41467-021-25351-7, PMC8387361 (full text, Europe PMC)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Five models trained on source subsets (all; CODE+PTB-XL; CODE+SaMi; PTB-XL+SaMi; CODE only), each resampled to 40,000 ECGs with 10% positives, plus pairwise weight averages: 15 networks soft-voted. Encoder corpus: CODE 85% development split; CODE-15% held out (Lima et al. 2021: 'Patients were divided into 85-15% splits with the 85% split being used to develop the model'; CODE-15% 'unseen by the DNN model during its development'), so the encoder never saw CODE-15% records."
+  },
+  {
+   "team": "DataNinyas",
+   "submission_id": 2179,
+   "cinc_id": 234,
+   "rank": 24,
+   "ranked": true,
+   "registry_model": "published_DataNinyas",
+   "paper": {
+    "title": "HEART - Hybrid ECG Analysis for Recognizing Chagas",
+    "first_author": "Bisgin",
+    "doi": "10.22489/CinC.2025.234",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-234.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "per-lead STFT spectrogram -> per-lead CNN -> lead attention (sigmoid weights) -> FC",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "focal"
+    ],
+    "loss": "0.8 focal (gamma 2.5) + top-k TPR objective",
+    "metric_aligned_loss": true,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "notch",
+     "bandpass_le_47Hz"
+    ],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "10 s, pad/truncate both ends",
+    "filtering": "0.5-45 Hz; notch 50/60 Hz; per-lead z-score",
+    "augmentation": [
+     "SpecAugment frequency/time masking"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": true,
+    "selection": "fixed split",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_validation": 0.303
+   },
+   "sources": [
+    "CinC 2025 paper 234 (https://cinc.org/archives/2025/pdf/CinC2025-234.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": ""
+  },
+  {
+   "team": "CLECLINIC",
+   "submission_id": 2684,
+   "cinc_id": 408,
+   "rank": 25,
+   "ranked": true,
+   "registry_model": "published_CLECLINIC",
+   "paper": {
+    "title": "Learning from Leads: A 1D Dilated ResNet for ECG Chagas Disease Screening",
+    "first_author": "Saini",
+    "doi": "10.22489/CinC.2025.408",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-408.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "dilated 1-D SE-ResNet with GroupNorm (3 blocks)",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "focal"
+    ],
+    "loss": "focal (alpha 0.5, gamma 1.5)",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 500,
+    "leads": 12,
+    "duration_policy": "5,120-sample centred window, zero-pad",
+    "filtering": "per-lead median/MAD, clipped at +-5",
+    "augmentation": [
+     "Gaussian noise",
+     "scale jitter",
+     "mixup"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "stratified 90/5/5; Optuna",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "hidden_validation": 0.271
+   },
+   "sources": [
+    "CinC 2025 paper 408 (https://cinc.org/archives/2025/pdf/CinC2025-408.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "EMA of weights."
+  },
+  {
+   "team": "Kust_MeAI",
+   "submission_id": 2612,
+   "cinc_id": 237,
+   "rank": 26,
+   "ranked": true,
+   "registry_model": "published_Kust_MeAI",
+   "paper": {
+    "title": "Chagas Disease Detection from 12-Lead ECG by Combining Self-Attention Enhanced Residual Networks with Customed Joint Loss",
+    "first_author": "Zhu",
+    "doi": "10.22489/CinC.2025.237",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-237.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "ResNet-18 + one multi-head self-attention layer",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used_subset",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "undersampling",
+     "focal"
+    ],
+    "loss": "focal (gamma 4) + batch precision loss",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "bandpass_le_47Hz"
+    ],
+    "fs_hz": 100,
+    "leads": 12,
+    "duration_policy": "first 10 s, zero-pad",
+    "filtering": "0.5-45 Hz; moving-average powerline filter; record z-score",
+    "augmentation": [
+     "mixup"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "5-fold CV",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.216,
+    "hidden_validation": 0.201
+   },
+   "sources": [
+    "CinC 2025 paper 237 (https://cinc.org/archives/2025/pdf/CinC2025-237.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "CODE-15% reduced to 6,000 positives and 6,000 negatives."
+  },
+  {
+   "team": "UMC Utrecht",
+   "submission_id": 2827,
+   "cinc_id": 332,
+   "rank": 27,
+   "ranked": true,
+   "registry_model": "published_UMC_Utrecht",
+   "paper": {
+    "title": "Transfer Learning and Soft Labels Enable Robust ECG-Based Detection of Chagas Disease",
+    "first_author": "Schots",
+    "doi": "10.22489/CinC.2025.332",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-332.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "ECGFounder (RegNet-style CNN) fully fine-tuned",
+    "pretraining": "supervised",
+    "foundation_model": "ECGFounder (arXiv:2410.04133)",
+    "pretraining_corpus": ">10M ECGs, Harvard-Emory ECG Database",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "fine_tuned",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "clinical_soft_negatives"
+    ],
+    "imbalance": [],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "notch"
+    ],
+    "fs_hz": 500,
+    "leads": 12,
+    "duration_policy": "centred crop/zero-pad 10 s",
+    "filtering": "0.5-100 Hz; notch 50 and 60 Hz; noisy ECGs excluded (3.99%)",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "90/10",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.402
+   },
+   "sources": [
+    "CinC 2025 paper 332 (https://cinc.org/archives/2025/pdf/CinC2025-332.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Soft labels 0.34 (RBBB) and 0.12 (AF) for CODE-15% negatives. Top vs bottom 5% of predictions: RBBB 49.9% vs 1.6%, PTB-XL 0.6% vs 41.9%, mean age 67.3 vs 42.4."
+  },
+  {
+   "team": "ECGenius",
+   "submission_id": 2318,
+   "cinc_id": 283,
+   "rank": 29,
+   "ranked": true,
+   "registry_model": "published_ECGenius",
+   "paper": {
+    "title": "CardioRAG: A Retrieval-Augmented Generation Framework for Multimodal Chagas Disease Detection",
+    "first_author": "Shen",
+    "doi": "10.22489/CinC.2025.283",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-283.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": false,
+   "method": {
+    "family": "unknown",
+    "architecture": "ranked entry: 'a supervised deep neural network baseline, D-Net' (not described)",
+    "pretraining": null,
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": null,
+    "pretraining_includes_code15": null,
+    "encoder_regime": null,
+    "training_corpora": null,
+    "uses_ptbxl": null,
+    "code15_labels": null,
+    "label_handling": [],
+    "imbalance": [],
+    "loss": null,
+    "metric_aligned_loss": false,
+    "demographics_input": null,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": null,
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": null,
+    "ensemble_type": null,
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": null,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {},
+   "sources": [
+    "CinC 2025 paper 283 (https://cinc.org/archives/2025/pdf/CinC2025-283.pdf)"
+   ],
+   "followups": [
+    "arXiv:2510.01558"
+   ],
+   "tag": "V",
+   "uncertain_fields": [
+    "all method fields of the ranked entry"
+   ],
+   "notes": "The paper describes CardioRAG (VAE retrieval + 1.5B-parameter LLM over RBBB/LAFB/RMSSD features), which could not be scored on the hidden data."
+  },
+  {
+   "team": "EPBandoleroLab",
+   "submission_id": 2487,
+   "cinc_id": 239,
+   "rank": 30,
+   "ranked": true,
+   "registry_model": "published_EPBandoleroLab",
+   "paper": {
+    "title": "Deep Learning for Early Chagas Disease Diagnosis: A Comparative Analysis of 12-Lead ECG and Derived VCG",
+    "first_author": "Pascual-Mellado",
+    "doi": "10.22489/CinC.2025.239",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-239.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn_transformer",
+    "architecture": "CNN stem -> Transformer encoder with [CLS] -> MLP",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used_subset",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "undersampling",
+     "focal"
+    ],
+    "loss": "focal",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "1,024-sample windows, record score = mean of windows",
+    "filtering": "median + wavelet denoising; per-lead z-score",
+    "augmentation": [
+     "lead dropout"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "held-out 2 of 18 CODE-15% parts (2% prevalence); val AUPRC",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": true
+   },
+   "reported": {
+    "internal_heldout": 0.405
+   },
+   "sources": [
+    "CinC 2025 paper 239 (https://cinc.org/archives/2025/pdf/CinC2025-239.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Negatives sub-selected by age and sex to a 5:1 ratio. 12-lead ECG slightly beat the inverse-Dower VCG."
+  },
+  {
+   "team": "FjordNet",
+   "submission_id": 2527,
+   "cinc_id": 91,
+   "rank": 31,
+   "ranked": true,
+   "registry_model": "published_FjordNet",
+   "paper": {
+    "title": "Domain-Adversarial Pretrained Encoder for ECG-Based Chagas Disease Screening",
+    "first_author": "Dong",
+    "doi": "10.22489/CinC.2025.091",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-091.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "transformer",
+    "architecture": "Transformer encoder (12 blocks, 768-d, patch 50, lead x time attention mask) + four-class head + domain head (GRL)",
+    "pretraining": "ssl",
+    "foundation_model": "JEPA weights (their ref. 10, ECG-JEPA)",
+    "pretraining_corpus": ">170k quality-controlled ECGs from public datasets",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": true,
+    "encoder_regime": "fine_tuned",
+    "training_corpora": [
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "not_used",
+    "label_handling": [
+     "four_class_normal_abnormal"
+    ],
+    "imbalance": [
+     "balanced_sampling"
+    ],
+    "loss": "class-weighted CE (4 classes) + DANN on dataset source",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": true,
+    "acquisition_handling": [
+     "bandpass_le_47Hz",
+     "domain_adversarial_observed"
+    ],
+    "fs_hz": 500,
+    "leads": 8,
+    "duration_policy": "7-s centred segment; random 5-s crops; top-25% window averaging at inference",
+    "filtering": "0.5-45 Hz; z-score",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "5-fold CV; Recall@5% subject to low domain discriminability",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": true
+   },
+   "reported": {
+    "internal_cv": 0.824
+   },
+   "sources": [
+    "CinC 2025 paper 091 (https://cinc.org/archives/2025/pdf/CinC2025-091.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [
+    "pretraining_includes_code15 (assumes their JEPA weights are ECG-JEPA's)"
+   ],
+   "notes": "CODE-15% excluded. Classes CH_NORM 286, CH_ABN 1345, NC_NORM 9514, NC_ABN 12285; P(ChD) = 0.2 CH_NORM + 0.8 CH_ABN."
+  },
+  {
+   "team": "Revenger",
+   "submission_id": 2715,
+   "cinc_id": 309,
+   "rank": 32,
+   "ranked": true,
+   "registry_model": "published_Revenger",
+   "paper": {
+    "title": "Reliability-Aware Hierarchical Learning for Chagas Detection from Electrocardiogram under Expert Label Scarcity",
+    "first_author": "Wen",
+    "doi": "10.22489/CinC.2025.309",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-309.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "1-D SE-ResNet with bottleneck blocks (Ribeiro lineage; torch-ECG), global max pool",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "soft_or_smoothed_code15",
+     "source_weighting"
+    ],
+    "imbalance": [
+     "oversampling"
+    ],
+    "loss": "asymmetric loss (gamma+ 1, gamma- 4, margin 0.05)",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "bandpass_le_47Hz"
+    ],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "random 4,096-sample crop or centre pad; records < 1,200 samples excluded",
+    "filtering": "0.5-45 Hz; z-score",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "20% internal hold-out; upsampling factors chosen on hidden-validation scores",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal": 0.451,
+    "hidden_validation": 0.245
+   },
+   "sources": [
+    "CinC 2025 paper 309 (https://cinc.org/archives/2025/pdf/CinC2025-309.pdf)"
+   ],
+   "followups": [
+    "Wen & Kang, 'Reliability-aware hierarchical learning for Chagas disease screening from 12-lead ECGs: tackling label uncertainty and class imbalance', Physiol. Meas. 47(9) 095003 (2026), doi:10.1088/1361-6579/ae98e0"
+   ],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Label smoothing eps 0 (SaMi-Trop), 0.6 (CODE-15%), 0.2 (PTB-XL); CODE-15% positives x3, SaMi-Trop x12."
+  },
+  {
+   "team": "WEAIT",
+   "submission_id": 2248,
+   "cinc_id": 35,
+   "rank": 33,
+   "ranked": true,
+   "registry_model": "published_WEAIT",
+   "paper": {
+    "title": "Novel N-BEATS Architecture for Classification of Chagas Disease",
+    "first_author": "Puszkarski",
+    "doi": "10.22489/CinC.2025.035",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-035.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "six-branch network (raw, wavelet, baseline-removed views, metadata); ranked entry uses CNN branches",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used_subset",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "R-peak-centred 3-s windows",
+    "filtering": "db wavelet BayesShrink denoising; SNIP baseline removal",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": true
+   },
+   "reported": {
+    "hidden_validation": 0.237
+   },
+   "sources": [
+    "CinC 2025 paper 035 (https://cinc.org/archives/2025/pdf/CinC2025-035.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "5% of CODE-15% and 10% of PTB-XL used (disk limit). Metadata branch also receives per-lead signal mean and SD."
+  },
+  {
+   "team": "DEbuggers",
+   "submission_id": 2752,
+   "cinc_id": 37,
+   "rank": 34,
+   "ranked": true,
+   "registry_model": "published_DEbuggers",
+   "paper": {
+    "title": "Detecting Chagas Disease from the ECG with Sharpness Aware Minimization and Domain Adversarial Learning",
+    "first_author": "Haidamous",
+    "doi": "10.22489/CinC.2025.037",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-037.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "frozen ECGFounder + MLP feature extractor (with age, sex) + MIMO 3-head classifier",
+    "pretraining": "supervised",
+    "foundation_model": "ECGFounder",
+    "pretraining_corpus": ">10M ECGs, Harvard-Emory ECG Database",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "frozen",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "ignored_unlabelled",
+    "label_handling": [
+     "relabel_normal_ecg",
+     "semi_supervised"
+    ],
+    "imbalance": [
+     "balanced_sampling"
+    ],
+    "loss": "CE + FixMatch + DANN; SAM optimiser",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": true,
+    "acquisition_handling": [
+     "domain_adversarial_negatives_only",
+     "noise_augmentation",
+     "quantisation_augmentation"
+    ],
+    "fs_hz": 500,
+    "leads": 12,
+    "duration_policy": "10-s segments, symmetric zero-pad",
+    "filtering": "Butterworth 1-30 Hz; per-segment z-score",
+    "augmentation": [],
+    "ensemble_size": 3,
+    "ensemble_type": "implicit",
+    "tta": true,
+    "per_lead_model": false,
+    "selection": "5-fold CV, F1",
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.585,
+    "hidden_validation": 0.35
+   },
+   "sources": [
+    "CinC 2025 paper 037 (https://cinc.org/archives/2025/pdf/CinC2025-037.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Positives = abnormal-ECG SaMi-Trop only (286 normal-ECG SaMi-Trop positives relabelled negative); CODE-15% self-reports ignored, normal CODE-15% ECGs negative, abnormal ones unlabelled (FixMatch). Dataset adversary CODE-15% vs PTB-XL trained on negatives only. COME entropy-minimisation TTA (hackathon entry without it: 0.150). Published SaMi-Trop 3 result (TPR 0.050, AUROC 0.500; also in the hackathon entry) is the constant-score signature: probably a processing failure on that cohort, not discussed in the paper [I]."
+  },
+  {
+   "team": "CompleXformers",
+   "submission_id": 2540,
+   "cinc_id": 61,
+   "rank": 35,
+   "ranked": true,
+   "registry_model": "published_CompleXformers",
+   "paper": {
+    "title": "Wavelet-Derived Entropy and Complexity Biomarkers for ECG-Based Detection of Chagasic Cardiomyopathy",
+    "first_author": "Clemente",
+    "doi": "10.22489/CinC.2025.061",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-061.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "features_ml",
+    "architecture": "wavelet entropy H and statistical complexity C of a principal-component beat -> random forest",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "n/a",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [],
+    "loss": "random forest",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 1000,
+    "leads": 12,
+    "duration_policy": "R-aligned 0.256-s beats",
+    "filtering": "0.5-40 Hz; adaptive notch; spline baseline",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "subject-grouped 5-fold CV",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {},
+   "sources": [
+    "CinC 2025 paper 061 (https://cinc.org/archives/2025/pdf/CinC2025-061.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": ""
+  },
+  {
+   "team": "Blue and Gold",
+   "submission_id": 2862,
+   "cinc_id": 192,
+   "rank": 36,
+   "ranked": true,
+   "registry_model": "published_Blue_and_Gold",
+   "paper": {
+    "title": "On spurious features when predicting Chagas",
+    "first_author": "Dupont",
+    "doi": "10.22489/CinC.2025.192",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-192.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "features_ml",
+    "architecture": "LightGBM decision tree on 1-Hz Welch power bins (0-170 Hz) + 429 engineered features",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "n/a",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [],
+    "loss": "LightGBM",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": "whole record (features)",
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {},
+   "sources": [
+    "CinC 2025 paper 192 (https://cinc.org/archives/2025/pdf/CinC2025-192.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Ranked entry is the UNMASKED full-feature model. A one-feature logistic regression on the 50/60 Hz power ratio reached CS 0.088 (accuracy 65%); a tree on 0-170 Hz power reached accuracy 96.7%, CS 0.179, splitting on 60 Hz."
+  },
+  {
+   "team": "SambaRhythm",
+   "submission_id": 2742,
+   "cinc_id": 259,
+   "rank": 37,
+   "ranked": true,
+   "registry_model": "published_SambaRhythm",
+   "paper": {
+    "title": "Fine-tuning a Pretrained ECG Foundation Model for Chagas Disease Detection",
+    "first_author": "Long",
+    "doi": "10.22489/CinC.2025.259",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-259.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "frozen ECGFounder embedding + age/sex -> MLP",
+    "pretraining": "supervised",
+    "foundation_model": "ECGFounder",
+    "pretraining_corpus": ">10M ECGs, Harvard-Emory ECG Database",
+    "pretraining_external_data": true,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "frozen",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop"
+    ],
+    "uses_ptbxl": false,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "pos_weight"
+    ],
+    "loss": "weighted BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": "4,096 points, end zero-pad / central crop",
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": true,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.353
+   },
+   "sources": [
+    "CinC 2025 paper 259 (https://cinc.org/archives/2025/pdf/CinC2025-259.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [
+    "training_corpora (inferred: the 'final adopted solution' matches the C+S row of Table 1)"
+   ],
+   "notes": "Paper names the team 'ChagasExplorers'. t-SNE: PTB-XL forms its own cluster; the model performed 'a geographical classification task rather than a disease diagnosis task'."
+  },
+  {
+   "team": "GAIN-ECG",
+   "submission_id": 2648,
+   "cinc_id": 80,
+   "rank": 38,
+   "ranked": true,
+   "registry_model": "published_GAIN_ECG",
+   "paper": {
+    "title": "Ensemble Learning with Early Fusion of Kernel-Transformed and Classical Electrocardiogram Features for Chagas Disease Detection",
+    "first_author": "Li",
+    "doi": "10.22489/CinC.2025.080",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-080.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "features_ml",
+    "architecture": "HRV + DWT + FFT + MiniRocket features -> AutoGluon stacked ensemble",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "n/a",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [],
+    "loss": "AutoGluon",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": "truncate/zero-pad 4,096 samples",
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": null,
+    "ensemble_type": "stacked",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal": 0.41,
+    "hidden_validation": 0.09
+   },
+   "sources": [
+    "CinC 2025 paper 080 (https://cinc.org/archives/2025/pdf/CinC2025-080.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Authors: the model exploited 'dataset-specific artifacts'; focal loss 'amplified the domain shift'."
+  },
+  {
+   "team": "Chaguys",
+   "submission_id": 2796,
+   "cinc_id": 335,
+   "rank": 39,
+   "ranked": true,
+   "registry_model": "published_Chaguys",
+   "paper": {
+    "title": "ECG-Based Screening of Chagas Disease Using Deep Residual Networks and Feature-Based Machine Learning",
+    "first_author": "Taconne",
+    "doi": "10.22489/CinC.2025.335",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-335.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "features_ml",
+    "architecture": "288 fiducial features (24 per lead) -> Gradient Boosting",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "n/a",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "undersampling"
+    ],
+    "loss": "gradient boosting",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "whole record (features)",
+    "filtering": "1-40 Hz",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "nested CV (5 x 3)",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {
+    "internal": 0.486,
+    "hidden_validation": 0.088
+   },
+   "sources": [
+    "CinC 2025 paper 335 (https://cinc.org/archives/2025/pdf/CinC2025-335.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Their ResNet scored 0.723 internally and 0.566 in the unofficial phase but 0.061 on official validation."
+  },
+  {
+   "team": "CHA-CruzControl",
+   "submission_id": 2512,
+   "cinc_id": 243,
+   "rank": 40,
+   "ranked": true,
+   "registry_model": "published_CHA_CruzControl",
+   "paper": {
+    "title": "Ranking Aware Loss for CNN-based Chagas Disease Detection from ECGs",
+    "first_author": "Herzler",
+    "doi": "10.22489/CinC.2025.243",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-243.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "1-D ResNet-18 with GroupNorm and SE + projection head",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "source_weighting"
+    ],
+    "imbalance": [
+     "oversampling"
+    ],
+    "loss": "Ranking-Aware Tversky (soft top-5% mask) + entropy + BCE anchor + light supervised contrastive",
+    "metric_aligned_loss": true,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "bandpass_le_47Hz",
+     "per_dataset_normalisation"
+    ],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": null,
+    "filtering": "0.5-45 Hz; per-lead soft clipping to each dataset's 1st-99th percentiles; global per-lead z-norm",
+    "augmentation": [
+     "segment masking",
+     "lead dropout",
+     "Gaussian noise",
+     "time warp"
+    ],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": "5 folds stratified by age, sex, label",
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {},
+   "sources": [
+    "CinC 2025 paper 243 (https://cinc.org/archives/2025/pdf/CinC2025-243.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Official score 0.050 reflects a submission bug (all-negative predictions). Age and sex excluded 'to avoid learning spurious demographic shortcuts'."
+  },
+  {
+   "team": "ECG_ChD_25",
+   "submission_id": 2864,
+   "cinc_id": 77,
+   "rank": null,
+   "ranked": false,
+   "registry_model": "published_ECG_ChD_25",
+   "paper": {
+    "title": "One-Dimensional ConvNeXt for Chagas Disease Screening from 12-lead ECGs",
+    "first_author": "Li",
+    "doi": "10.22489/CinC.2025.077",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-077.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "1-D ConvNeXt (16.9M)",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "negatives_only",
+    "label_handling": [
+     "soft_or_smoothed_code15"
+    ],
+    "imbalance": [
+     "oversampling",
+     "focal"
+    ],
+    "loss": "focal + pairwise ranking hinge",
+    "metric_aligned_loss": true,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [
+     "notch"
+    ],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": "4,096 samples; first/last 0.25 s zeroed",
+    "filtering": "notch 50/60; sym8 baseline removal; 0.5-59 Hz; per-lead z-score",
+    "augmentation": [],
+    "ensemble_size": 5,
+    "ensemble_type": "kfold",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": false
+   },
+   "reported": {
+    "internal_cv": 0.34,
+    "hidden_validation": 0.372
+   },
+   "sources": [
+    "CinC 2025 paper 077 (https://cinc.org/archives/2025/pdf/CinC2025-077.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Positives = SaMi-Trop only; CODE-15% positives excluded, 28,569 CODE-15% negatives used."
+  },
+  {
+   "team": "MCV_UVIC",
+   "submission_id": 2762,
+   "cinc_id": 428,
+   "rank": null,
+   "ranked": false,
+   "registry_model": "published_MCV_UVIC",
+   "paper": {
+    "title": "Automated Chagas Disease Detection from 12-Lead ECGs Using a Residual Network with Robust Preprocessing",
+    "first_author": "Jha",
+    "doi": "10.22489/CinC.2025.428",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-428.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "ResNet with lead-wise analysis",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "oversampling"
+    ],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": 400,
+    "leads": 12,
+    "duration_policy": null,
+    "filtering": "P01-P99 clipping; sinc resampling",
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {},
+   "sources": [
+    "CinC 2025 paper 428 (https://cinc.org/archives/2025/pdf/CinC2025-428.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": ""
+  },
+  {
+   "team": "CardioAI",
+   "submission_id": 2537,
+   "cinc_id": 442,
+   "rank": null,
+   "ranked": false,
+   "registry_model": "published_CardioAI",
+   "paper": {
+    "title": "Diagnosis of Chagas Disease using ResNet-Based Deep Residual Networks with Demographic Fusion",
+    "first_author": "Singh",
+    "doi": "10.22489/CinC.2025.442",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-442.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "ResNet + demographic fusion",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "pos_weight"
+    ],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": "2,048 samples",
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {},
+   "sources": [
+    "CinC 2025 paper 442 (https://cinc.org/archives/2025/pdf/CinC2025-442.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": ""
+  },
+  {
+   "team": "PFAP",
+   "submission_id": 2516,
+   "cinc_id": 191,
+   "rank": null,
+   "ranked": false,
+   "registry_model": "published_PFAP",
+   "paper": {
+    "title": "Hybrid Convolution-Transformer Network Integrating Time and Frequency Domains from 12-Lead ECG for Chagas Disease Detection",
+    "first_author": "Lee",
+    "doi": "10.22489/CinC.2025.191",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-191.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn_transformer",
+    "architecture": "multi-scale CNN-Transformer on ECG + per-lead Welch PSD",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "undersampling"
+    ],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": null,
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {
+    "internal": 0.23
+   },
+   "sources": [
+    "CinC 2025 paper 191 (https://cinc.org/archives/2025/pdf/CinC2025-191.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "Age- and sex-aware negative sampling."
+  },
+  {
+   "team": "OpenHeart",
+   "submission_id": 2847,
+   "cinc_id": 315,
+   "rank": null,
+   "ranked": false,
+   "registry_model": "published_OpenHeart",
+   "paper": {
+    "title": "OpenHeart: Detection of Chagas Disease from Single-Lead Electrocardiogram",
+    "first_author": "Ikurumi",
+    "doi": "10.22489/CinC.2025.315",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-315.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "cnn",
+    "architecture": "single-lead (I) CNN",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "not_used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": false,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 1,
+    "duration_policy": null,
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": true
+   },
+   "reported": {},
+   "sources": [
+    "CinC 2025 paper 315 (https://cinc.org/archives/2025/pdf/CinC2025-315.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": "803 SaMi-Trop vs 803 PTB-XL records."
+  },
+  {
+   "team": "Ephemeris Labs",
+   "submission_id": 2255,
+   "cinc_id": 99,
+   "rank": null,
+   "ranked": false,
+   "registry_model": "published_Ephemeris_Labs",
+   "paper": {
+    "title": "Using a TensorFlow Lite LSTM Deep Learning Model to Screen for Chagas Disease",
+    "first_author": "Boysen",
+    "doi": "10.22489/CinC.2025.099",
+    "url": "https://cinc.org/archives/2025/pdf/CinC2025-099.pdf",
+    "read_in_full": true
+   },
+   "ranked_entry_described": true,
+   "method": {
+    "family": "recurrent",
+    "architecture": "3-layer LSTM on per-lead mean/SD + sex + age",
+    "pretraining": "none",
+    "foundation_model": null,
+    "pretraining_corpus": null,
+    "pretraining_external_data": false,
+    "pretraining_includes_code15": false,
+    "encoder_regime": "scratch",
+    "training_corpora": [
+     "CODE-15%",
+     "SaMi-Trop",
+     "PTB-XL"
+    ],
+    "uses_ptbxl": true,
+    "code15_labels": "used",
+    "label_handling": [
+     "none"
+    ],
+    "imbalance": [
+     "undersampling"
+    ],
+    "loss": "BCE",
+    "metric_aligned_loss": false,
+    "demographics_input": true,
+    "domain_adversarial": false,
+    "acquisition_handling": [],
+    "fs_hz": null,
+    "leads": 12,
+    "duration_policy": null,
+    "filtering": null,
+    "augmentation": [],
+    "ensemble_size": 1,
+    "ensemble_type": "none",
+    "tta": false,
+    "per_lead_model": false,
+    "selection": null,
+    "external_data": false,
+    "stage_external_data": null,
+    "duration_invariant_input": null
+   },
+   "reported": {},
+   "sources": [
+    "CinC 2025 paper 099 (https://cinc.org/archives/2025/pdf/CinC2025-099.pdf)"
+   ],
+   "followups": [],
+   "tag": "V",
+   "uncertain_fields": [],
+   "notes": ""
+  }
+ ],
+ "journal_model": {
+  "team": "SwissBeatsNet journal model (model_v2c)",
+  "submission_id": null,
+  "cinc_id": null,
+  "rank": null,
+  "ranked": false,
+  "registry_model": "model_v2c",
+  "paper": {
+   "title": "SwissBeatsNet journal extension (Physiological Measurement, in preparation)",
+   "first_author": "Blasco Fernandez",
+   "doi": null,
+   "url": null,
+   "read_in_full": false
+  },
+  "ranked_entry_described": true,
+  "method": {
+   "family": "transformer",
+   "architecture": "same shape as 2813: frozen ViT-Base per-lead MAE encoder (patch 50, mask 0.9, MSE inter-lead alignment); 12 per-lead MLP heads on the CLS token, logits averaged",
+   "pretraining": "ssl",
+   "foundation_model": "E1-final own_final_mc_mse_per_lead_b1_all_s0",
+   "pretraining_corpus": "MIMIC-IV-ECG v1.0 (200 epochs), then 60 epochs on all 366,185 training records (CODE-15%, SaMi-Trop, PTB-XL)",
+   "pretraining_external_data": true,
+   "pretraining_includes_code15": true,
+   "encoder_regime": "frozen",
+   "training_corpora": [
+    "CODE-15%",
+    "SaMi-Trop",
+    "PTB-XL"
+   ],
+   "uses_ptbxl": true,
+   "code15_labels": "used",
+   "label_handling": [
+    "none"
+   ],
+   "imbalance": [
+    "balanced_sampling"
+   ],
+   "loss": "BCE, balanced sampler, any-positive labels",
+   "metric_aligned_loss": false,
+   "demographics_input": false,
+   "domain_adversarial": false,
+   "acquisition_handling": [],
+   "fs_hz": 250,
+   "leads": 12,
+   "duration_policy": "2,250 samples at 250 Hz",
+   "filtering": null,
+   "augmentation": [],
+   "ensemble_size": 1,
+   "ensemble_type": "none",
+   "tta": false,
+   "per_lead_model": true,
+   "selection": "pre-declared S4C programme on inner fold 3 (nested CV, patient-disjoint), confirmed on 5 reporting folds x 3 seeds; single-shot registration (REGISTRATION_v2.md, draft)",
+   "external_data": true,
+   "stage_external_data": null,
+   "duration_invariant_input": false
+  },
+  "reported": {},
+  "sources": [
+   "docs/paper_handoff/12_S4C_PROGRAMME_AND_FINAL_MODEL.md section 6.1",
+   "DECISIONS D-092, D-094"
+  ],
+  "followups": [],
+  "tag": "V",
+  "uncertain_fields": [],
+  "notes": "Not a Challenge entry; no hidden-test score exists until the authors submit the registered container (S7.5)."
+ }
+}

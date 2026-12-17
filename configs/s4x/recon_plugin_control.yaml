@@ -1,0 +1,24 @@
+# S4X control arm: the anchor's masked reconstruction run through the plugin
+# path (src/objectives/plugin_reference.py), so every S4X plugin arm has a
+# control that shares its code path. Otherwise identical to configs/objectives/none.yaml
+# (D-019 protocol: continued pretraining from good_disco, 10 epochs, fold 0).
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+num_workers: 4
+device: cuda:0
+name: recon_plugin
+objective: plugin
+plugin: src.objectives.plugin_reference:ReconstructionOnly
+plugin_kwargs: {}
+encoder_mode: per_lead
+beta: 0.0
+beta_schedule: constant

@@ -1,0 +1,37 @@
+# S4 own encoder (DECISIONS.md D-048), arm M -> C pilot: the arm-M winner
+# (own_m_mse_per_lead_b1_ext_s0: MIMIC-IV-ECG only, random init, 200 epochs,
+# MSE alignment) continued on outer fold k's training pool minus inner fold 3
+# (the arm-C pilot protocol), so it can be compared with C and M on inner fold 3
+# (S4_OWN_ENCODER.md rule 3). Encoder and decoder weights are loaded from the M
+# encoder file; the optimiser starts fresh. Alignment at the anchor's final
+# beta (1.0, constant: the source run had already annealed to ~0.97).
+# 60 epochs (10% warm-up): the C pilot's probes saturated by epoch 50-100 from
+# random init; a continued run needs fewer (D-019 used 10 short epochs).
+name: own_mc_mse
+objective: mse_align
+encoder_mode: per_lead
+init: file
+init_encoder: results/runs/own_m_mse_per_lead_b1_ext_s0/encoder.pt
+arch: anchor
+beta: 1.0
+beta_schedule: constant
+mask_ratio: 0.9
+epochs: 60
+warmup_epochs: 6
+batch_size: 1024
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+data_source: signal_cache
+val_inner_fold: 3
+# runtime (not hashed)
+compile_blocks: true
+micro_batch: 128
+checkpoint_every: 10
+last_every: 2
+val_records: 2048
+diag_batch: 100
+log_every: 10
+num_workers: 4
+device: cuda:0

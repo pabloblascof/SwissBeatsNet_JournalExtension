@@ -1,0 +1,43 @@
+# S3.2 -- age + sex logistic regression, the trivial risk-factor model.
+#
+# LogisticRegression(class_weight='balanced', max_iter=2000) on standardised
+# [age, age^2, sex_male], fitted on the training pool (every outer fold but
+# the reporting one, all sources), scored on the reporting fold. PLAN.md:
+# "if a trivial risk-factor model rivals the network -- especially on the
+# asymptomatic proxy -- that is a headline finding." The battery's P4 probes
+# this model's own 3-column design matrix.
+#
+# The eval block is copied verbatim from configs/anchor_rebaseline.yaml so
+# bootstrap and permutation counts match the anchor's rows.
+
+run_name: baseline_demographics
+task: S3.2                      # tag written into every registry row's notes
+model: baseline_demographics
+objective: supervised
+beta: null
+label_policy: any_positive      # D-012, provisional pending the human decision (S0.2)
+outer_fold: 0                   # overridden by --outer-fold
+
+baseline:
+  name: demographics
+  C: 1.0                        # inverse L2 strength, sklearn default
+
+eval:
+  battery: true
+  metrics: [tpr_at_5, auroc, auprc]
+  n_bootstrap: 1000
+  ci_permutations: 16
+  point_permutations: 10000          # official count: outer_fold_all, cohort_*
+  interior_point_permutations: 1000  # P2-P5 frames and scalars (counts are in every row's notes)
+  n_jobs: 8                          # bootstrap workers; the interval does not depend on this
+  p3_replicates: 5
+  p3_prevalence: 0.02
+  p4_max_train: 20000
+
+splits: configs/splits/frozen_splits.json
+metadata: data/cache/metadata.parquet
+features_root: data/cache/features
+feature_kind: cls
+results_root: results/runs
+registry_path: null             # null = results/registry.jsonl
+provisional: false

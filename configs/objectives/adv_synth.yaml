@@ -1,0 +1,54 @@
+# S4.2 alignment against acquisition variation (PLAN.md S4.2). Same anchor
+# recipe as the S4.1 sweep (ViT-B patch 50, mask_ratio 0.9, batch 100,
+# lr 1e-4*batch/256, wd 0.05, warm-up + cosine, grad clip 1.0, bf16 autocast);
+# seed / outer_fold / adv_weight / aug_prob are CLI overrides. Total loss =
+# recon + beta * align(base_objective) + adv_weight * CE(adversary(GRL(pooled)), target).
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+probe_batch: 400
+num_workers: 4
+device: cuda:0
+encoder_mode: per_lead
+base_objective: none
+beta: 0.0
+beta_schedule: constant
+adv_hidden: 256
+adv_lambda: 1.0
+name: adv_synth
+objective: adv_synth
+# THE CONTRIBUTION. Every training record is transformed by a member of the
+# acquisition family (src/objectives/synth_acq.py: baseline wander, EMG burst,
+# 50/60 Hz mains, calibration gain, lead dropout, bandwidth reduction, or
+# identity) drawn uniformly at random, independently of cohort and label, and
+# the adversary is trained to recover WHICH. The family is defined on the
+# cached anchor-preprocessed signal (250 Hz, after nk.ecg_clean and the
+# per-lead z-score): the additive classes are P1's perturbations passed
+# through the anchor's own cleaning as an exact linear operator, so each is
+# what the P1 cell delivers to the encoder (mains survives only as the
+# high-pass edge transient; baseline wander keeps a few percent). Two classes
+# have no P1 analogue after preprocessing and are documented as such:
+# calibration gain (the z-score absorbs it; the gain is kept) and bandwidth
+# reduction (a {30, 25, 20} Hz monitor-bandwidth low-pass, since P1's resample
+# round trip delivers nothing the anchor's moving average has not already
+# removed). The factor the adversary removes is assigned by a coin flip, so it
+# carries no label information by construction -- unlike cohort identity or
+# the observed rate/duration (see the two negative-control arms). aug_prob 7/8
+# = uniform over the 8 classes (identity included), so the adversary's chance
+# level is 1/8 when the representation is invariant. DANN schedule: lambda
+# 0 -> 1 on 2/(1+exp(-10 p)) - 1 so the head learns to read provenance before
+# the encoder is pushed to erase it.
+# Sweep: adv_weight {0.03, 0.1, 0.3}, schedule {dann, constant}, >= 3 seeds;
+# the run id carries both (adv_synth_per_lead_b0_w0.1_dann_f0_s0).
+adv_weight: 0.1
+adv_lambda_schedule: dann
+aug_prob: 0.875
+recon_target: augmented

@@ -1,0 +1,56 @@
+# S4X arm tjepa: T-JEPA-MAE (docs/journal/research/R1_jepa.md design #1, arm D1;
+# docs/journal/S4X_DESIGN.md; DECISIONS.md D-033). Anchor MAE + within-lead latent
+# targets from an EMA teacher + a SEP-token latent target + lead-centred SIGReg,
+# implemented in src/objectives/s4x_tjepa.py.
+#
+# Protocol fields are copied from configs/objectives/none.yaml (D-019): continued
+# pretraining from good_disco, fold 0, 10 epochs, batch 100, lr 1e-4*batch/256,
+# wd 0.05, warm-up + cosine, grad clip 1.0, bf16, mask_ratio 0.9. beta is 0 so the
+# runner's beta is unused; the arm's weights are in plugin_kwargs (hashed into config_sha).
+#
+# Weights, per R1 sections 3.0 and 3.4:
+# - beta_T: beta_T * L_T ~= L_MAE at step 0.
+# - sigreg_lambda: lambda * LC-SIGReg ~= 0.15 * L_MAE at step 0 (R1: 0.1-0.2).
+# - beta_G: 0.1.
+# - lambda_r: 1.
+# Calibrated once, 2026-09-28, on 20 fold-0 training-pool batches (the runner's own
+# row split and loader, seed 0), with good_disco and seed-0 plugin init, under bf16:
+# - L_MAE = 0.620.
+# - L_T = L_G = 1.000 (zero-initialised output heads; LN targets).
+# - LC-SIGReg = 97.8 (record part 48.4, lead part 49.4).
+# These are calibration constants, not results.
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+num_workers: 4
+device: cuda:0
+name: tjepa
+objective: plugin
+plugin: src.objectives.s4x_tjepa:TJEPA
+plugin_kwargs:
+  beta_T: 0.62            # latent temporal target weight
+  beta_G: 0.1             # SEP-token latent target weight
+  sigreg_lambda: 9.5e-4   # LC-SIGReg weight
+  lambda_r: 1.0           # weight of the lead-specific (residual) SIGReg term
+  ema_start: 0.999        # EMA teacher momentum, cosine 0.999 -> 1.0 over the run
+  ema_end: 1.0
+  ema_schedule: cosine
+  pred_dim: 384           # predictor: ST-MEM decoder at 384-d, 4 blocks, 6 heads of 64
+  pred_depth: 4
+  pred_heads: 6
+  proj_hidden: 2048       # LeJEPA 3-layer BN projector 768 -> 2048 -> 2048 -> 128
+  proj_dim: 128
+  sigreg_slices: 1024     # Epps-Pulley: random 1-D projections per call
+  sigreg_knots: 17        # trapezoid knots on t in [0, 3], window exp(-t^2/2)
+  sigreg_tmax: 3.0
+encoder_mode: per_lead
+beta: 0.0
+beta_schedule: constant

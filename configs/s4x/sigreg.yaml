@@ -1,0 +1,37 @@
+# S4X control `sigreg` (DECISIONS.md D-033, docs/journal/S4X_DESIGN.md): the `lejepa` arm without its
+# prediction (invariance) term -- R1's SIGReg-only control, which separates LeJEPA's anti-collapse
+# regulariser from the invariance term:
+#   L = L_MAE + beta * lam * SIGReg(p)
+# with exactly the lejepa arm's SIGReg (same projector of the masked-pass SEP token, per_lead placement,
+# 1024 directions, float32) at the same weight beta * lam, so lejepa - sigreg is the prediction term
+# alone. The plugin_kwargs are identical to configs/s4x/lejepa.yaml; only the class differs.
+# Code: src/objectives/s4x_lejepa.py. Everything else is configs/objectives/none.yaml (D-019 protocol).
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+num_workers: 4
+device: cuda:0
+name: sigreg
+objective: plugin
+plugin: src.objectives.s4x_lejepa:SIGRegOnly
+plugin_kwargs:
+  beta: 1.0
+  lam: 0.05          # SIGReg weight = beta * lam = 0.05, as in lejepa
+  placement: per_lead
+  token: masked_sep
+  proj_dim: 128
+  proj_hidden: 2048
+  n_slices: 1024
+  knots: 17
+  t_max: 3.0
+encoder_mode: per_lead
+beta: 0.0
+beta_schedule: constant

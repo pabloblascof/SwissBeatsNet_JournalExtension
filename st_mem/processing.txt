@@ -1,0 +1,23 @@
+this is my understanding of st_mem data processing:
+
+they always resample to some target sr
+
+the self.transforms that they initialize their dataset with contains both
+- data preprocessing steps
+- data augmentation steps
+
+in case of constructing a validation/test set they only create the transforms configured in the "eval_transforms" section of the configured
+which are:
+- preprocessing
+- one determininstic cropping data-augmentation operation
+ 
+in case of constructing a train set they 
+- create the transforms configured by "train_transforms" which are:
+    - preprocessing
+    - one random cropping data-augmentation operation
+- optionally (based on the parameter rand_augment.use) they create random data augmentation tansforms given by the config section "rand_augment" 
+
+WHEN ARE THEY USING THE AUGMENTATION TRANSFORMATIONS CONTROLLED BY rand_augment.use
+- pretraining: pretrain/st_mem has no mentions of augmentation parameters or rand_augment.use so they are definitely not using augmentations there
+- downstream: downstream/st_mem.yaml has rand_augment.use set to True so despite the fact that the paper only talks about data augmentation in the context 
+of MoCo (which is a baseline architecture that they train in a contrastive strategy) it seems like they are using data augmentations during st_mem finetuning 

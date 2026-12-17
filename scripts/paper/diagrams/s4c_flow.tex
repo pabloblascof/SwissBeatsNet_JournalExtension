@@ -1,0 +1,132 @@
+% The S4C programme as a decision flow (waves A-D, 19 candidates). Double column, 15 cm.
+% Checked against: docs/journal/S4C_IMPROVE.md (rules and dated amendments), DECISIONS D-084, D-085, D-087,
+% D-091, D-092, D-094, docs/paper_handoff/12 sections 4-6. Every gain, fold count and outcome is read from the
+% committed read-outs (results/experiments/{s4c_wave_a_readout,s4c_wave_b_readout,wavec_readout,
+% waved_readout,s4c_final_confirmation_e1}.json) by scripts/paper/figs/_diagram_numbers.py.
+% Candidate codes (H1, E1, X1, ...) are the programme's row identifiers; the texts use display names
+% ("in-domain pretraining" = arm C, "MIMIC-IV-ECG-only encoder" = arm M, "registered model" = E1 as registered).
+\documentclass[border=0pt]{standalone}
+\input{sbn_diagram_style}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+\useasboundingbox (0,0) rectangle (15,-18.02);
+
+\def\rh{0.382}
+% column positions (from a block's left edge, x = 0)
+\def\cCode{0.42}\def\cDesc{1.2}\def\cGain{10.05}\def\cFold{10.3}\def\cOut{11.15}
+
+% a wave block: header node #2 at the top coordinate #1, text #3; rows hang from (rowref)
+\newcommand{\wavehead}[3]{%
+  \node[sbn text, anchor=north west, text width=14.7cm] (#2) at ($(#1)+(0.15,-0.12)$) {#3};
+  \draw[sbn hair] ($(#2.south west)+(0,-0.06)$) -- ++(14.7,0);
+  \coordinate (rowref) at ($(#2.south west)+(-0.15,-0.3)$);}
+% one candidate row: #1 index, #2 code, #3 description, #4 number key prefix
+\newcommand{\cand}[4]{%
+  \path (rowref) ++(0,-#1*\rh) coordinate (rr);
+  \node[sbn text, font=\sbnfont\bfseries, anchor=west] at ($(rr)+(\cCode,0)$) {#2};
+  \node[sbn text, anchor=west] at ($(rr)+(\cDesc,0)$) {#3};
+  \node[sbn text, anchor=east] at ($(rr)+(\cGain,0)$) {\sbnn{#4-d}};
+  \node[sbn text, anchor=west] at ($(rr)+(\cFold,0)$) {\sbnn{#4-f}};
+  \node[sbn text, anchor=west] at ($(rr)+(\cOut,0)$) {\sbnn{#4-o}};}
+% the candidate that became the registered model: its marker (figstyle: blue circle) and a light tint
+\newcommand{\eonerow}[1]{%
+  \path (rowref) ++(0,-#1*\rh) coordinate (rr);
+  \begin{pgfonlayer}{background}
+    \fill[sbnEone!12] ($(rr)+(0.04,\rh/2)$) rectangle ($(rr)+(14.96,-\rh/2)$);
+  \end{pgfonlayer}
+  \sbnmark{Eone}{$(rr)+(0.22,0)$}}
+\newcommand{\track}[2]{% index, text
+  \path (rowref) ++(0,-#1*\rh) coordinate (rr);
+  \node[sbn note, font=\sbnfont\itshape, anchor=west] at ($(rr)+(\cCode,0)$) {#2};}
+% close a block: frame from the top coordinate #1 to below the last row; bottom coordinate named #2
+\newcommand{\waveframe}[2]{%
+  \coordinate (#2) at ($(rr)+(0,-0.3)$);
+  \draw[sbn frame] (#1) rectangle ($(#2)+(15,0)$);}
+% a transition below coordinate #1: arrow of length #3 with a note; the next top coordinate is #2
+\newcommand{\step}[4][0.86]{%
+  \draw[sbn arrow] ($(#2)+(0.42,0)$) -- ($(#2)+(0.42,-#1)$);
+  \node[sbn note, anchor=west, text width=14.1cm] at ($(#2)+(0.75,-#1/2)$) {#4};
+  \coordinate (#3) at ($(#2)+(0,-#1)$);}
+
+% ---- start ----------------------------------------------------------------------------------
+\node[sbn box, sbn stage, anchor=north west, text width=14.7cm, minimum width=14.98cm, align=left] (start) at (0,0)
+  {\textbf{Start: in-domain pretraining}, the CinC recipe pretrained from random initialisation on each fold's
+   pool minus inner fold 3. \textbf{Goal}: the higher expected Challenge score. \textbf{Selection}: inner fold 3
+   only, paired by fold and head seed.};
+% column headers
+\coordinate (colhead) at ($(start.south west)+(0,-0.33)$);
+\foreach \x/\a/\t in {\cDesc/west/candidate, \cGain/east/gain, \cFold/west/folds, \cOut/west/outcome}{
+  \node[sbn note, anchor=base \a] at ($(colhead)+(\x,0)$) {\t};}
+\coordinate (topA) at ($(start.south west)+(0,-0.46)$);
+\draw[sbn arrow] ($(start.south west)+(0.42,0)$) -- ($(topA)+(0.42,0)$);
+
+% ---- wave A ---------------------------------------------------------------------------------
+\wavehead{topA}{hA}{\textbf{Wave A}\quad{\color{sbnInkTwo}versus in-domain pretraining; primary ΔT3; Holm over
+  \sbnn{wa-n}; tier 1 (claim) or tier 2 (container only)}}
+\cand{0}{H1}{head without PTB-XL negatives}{wa-h1}
+\cand{1}{H2}{head on CODE-15\% only}{wa-h2}
+\cand{2}{H3}{source erased from the CLS features}{wa-h3}
+\cand{3}{E0}{MIMIC-IV-ECG-only encoder}{wa-e0}
+\eonerow{4}
+\cand{4}{E1}{MIMIC-IV-ECG encoder, pretraining continued on the pool}{wa-e1}
+\cand{5}{E2}{joint MIMIC-IV-ECG and pool pretraining, from scratch}{wa-e2}
+\cand{6}{X1}{mean logit of the in-domain and MIMIC-IV-ECG-only encoders}{wa-x1}
+\waveframe{topA}{botA}
+\step{botA}{topB}{Tier 1: E1 and X1. Combination step: E1 with the MIMIC-IV-ECG-only encoder (score mean), gain
+  \sbnn{wa-comb-d} on folds 1--4, taken as wave B's comparator.}
+
+% ---- wave B ---------------------------------------------------------------------------------
+\wavehead{topB}{hB}{\textbf{Wave B}\quad{\color{sbnInkTwo}versus the stack E1 + MIMIC-IV-ECG only; primary ΔT3;
+  Holm over \sbnn{wb-n}; tiers as in A; RBBB veto added}}
+\cand{0}{X2}{mean of four encoders}{wb-x2}
+\cand{1}{H4}{top-negative reweighting}{wb-h4}
+\cand{2}{H5}{head on augmented features}{wb-h5}
+\cand{3}{H6}{attention pooling of the lead tokens}{wb-h6}
+\cand{4}{E3}{MIMIC-IV-ECG-only member averaged over two seeds}{wb-e3}
+\cand{5}{E1r}{E1 with MIMIC-IV-ECG replay}{wb-e1r}
+\waveframe{topB}{botB}
+\step[0.52]{botB}{topC}{E3 adopted on expected value only (the two-seed stack); no claim.}
+
+% ---- wave C ---------------------------------------------------------------------------------
+\wavehead{topC}{hC}{\textbf{Wave C}, no stacking\quad{\color{sbnInkTwo}versus the two-seed stack; primary ΔT3m;
+  tier 1 only (≥\,+0.010, 4/4 folds); stability guard}}
+\track{0}{Track A: change how a member is trained or read}
+\cand{1}{W1}{CLS and mean features, weighted head}{wc-w1}
+\cand{2}{W2}{fine-tune the top 2 blocks, weight mix}{wc-w2}
+\cand{3}{W4}{negatives matched on sex and age}{wc-w4}
+\track{4}{Track B: one model, non-inferiority}
+\cand{5}{W3}{weight average of E1 and its parent}{wc-w3}
+\eonerow{6}
+\cand{6}{E1}{E1 as a single model}{wc-e1}
+\waveframe{topC}{botC}
+\step[0.52]{botC}{topDec}{No candidate passes: the stack stays.}
+
+% ---- author decision and wave D ------------------------------------------------------------
+\node[sbn box, sbn stage, anchor=north west, text width=14.7cm, minimum width=14.98cm, align=left] (dec) at (topDec)
+  {\textbf{Author decision}: stacking dropped for consistency with the CinC model. Of the single models, E1 was
+   wave A's tier-1 winner; it becomes the registered model.};
+\coordinate (topD) at ($(dec.south west)+(0,-0.36)$);
+\draw[sbn arrow] ($(dec.south west)+(0.42,0)$) -- ($(topD)+(0.42,0)$);
+\wavehead{topD}{hD}{\textbf{Wave D}\quad{\color{sbnInkTwo}versus the registered model; the rule of wave C; forward
+  passes only}}
+\cand{0}{D1}{the registered model read at its epoch-30 checkpoint}{wd-d1}
+\waveframe{topD}{botD}
+\step[0.52]{botD}{topReg}{No pass: the registered model stays.}
+
+% ---- registered model ---------------------------------------------------------------------
+\node[sbn emph, anchor=north west, text width=14.6cm, minimum width=14.96cm, align=left, inner xsep=0.15cm] (reg) at (topReg)
+  {\hspace*{0.3cm}\textbf{Registered model} (candidate E1). Reporting folds (5 folds × 3 head seeds, confirmation
+   only): test-aligned composite \sbnn{conf-c-t3-d} \sbnn{conf-c-t3-ci} over in-domain pretraining,
+   \sbnn{noline-c-t3-d} \sbnn{noline-c-t3-ci} without the 120\,Hz sub-chain (post hoc); \sbnn{conf-gd-t3-d}
+   \sbnn{conf-gd-t3-ci} against the CinC encoder (parity).};
+\sbnmark{Eone}{$(reg.north west)+(0.3,-0.24)$}
+
+% ---- legend ---------------------------------------------------------------------------------
+\draw[sbn hair] ($(reg.south west)+(0,-0.22)$) -- ++(15,0);
+\node[sbn note, anchor=north west, text width=15cm, align=left] at ($(reg.south west)+(0,-0.32)$)
+  {\sbnoutpass{tier 1} passes, licenses a claim;\enspace \sbnouttiertwo{tier 2} adopted for the container
+   only;\enspace \sbnoutveto{RBBB veto} pre-declared safeguard triggered;\enspace \sbnoutfail{guard} guard failed
+   or rule not met. Gain: mean paired gain on inner fold 3 (T3 in waves A and B, T3m in C and D); folds: folds
+   with a positive gain; \sbninlinemark{Eone}\,the candidate that became the registered model.};
+\end{tikzpicture}
+\end{document}

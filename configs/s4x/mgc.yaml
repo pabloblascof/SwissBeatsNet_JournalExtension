@@ -1,0 +1,108 @@
+# S4X arm 'mgc' -- masked generative classifier on the frozen anchor (research note R3, design D2;
+# DECISIONS.md D-033, docs/journal/S4X_DESIGN.md). Library: src/generative/mgc.py. Drivers:
+# scripts/experiments/mgc_train.py (train, bench) and scripts/experiments/mgc_score.py (score,
+# register, timing, summary). Queue: scripts/jobs/queues/s4x_mgc.jsonl.
+#
+# Pre-declared before any result exists:
+#  * Rows. Labels under any_positive (src.data.labels.select). Training rows = labelled rows of
+#    outer folds != 0 minus inner fold (seed % 4); that inner fold is the only selection set
+#    (early stopping and the fusion weight). Outer fold 0 is read only for the final scoring.
+#    src.run.assert_no_leakage runs on the training, selection and training-pool-score rows.
+#  * Record length (constraint 3, D-035). No patch overlapping the zero padding is trained on or
+#    scored (pure padding and the two boundary patches), the visible context patches are drawn
+#    from the record's support only, and a record's score is a mean over its scored terms.
+#  * Selection statistic (early stopping and fusion): inner-fold P2 near-normal TPR@5% after the
+#    S1.8 short-record offset removal, the offset estimated on the inner fold's own CODE-15%
+#    negatives ('da_p2_near_normal'). The duration-aware L2 construction leaves only ~110-156
+#    near-normal positives per inner fold -- too few to select on; it is logged, not used.
+#  * Scores. 'mgc' (and 'mgc_gauss', 'mgc_gauss_code'): the mean log-ratio (per-lead mean over
+#    scored patch terms, averaged over the 12 leads). 'mgc_fused' ('mgc_gauss_fused'): anchor
+#    logit + alpha * z(log-ratio), z = per-lead z-score (training rows), lead mean, z-scored again.
+#    alpha maximises the selection statistic on the inner fold among the weights whose inner-fold
+#    P5 worst group and AUROC are within 0.01 of alpha = 0 (the S4X guards); alpha = 0 is always
+#    admissible. alpha is chosen with an anchor-recipe head fitted on the same training rows as the
+#    generative head (the inner fold unseen by both); the reported fused score adds alpha * z to
+#    the registered anchor re-baseline logits of the same seed index (anchor_run below), so
+#    alpha = 0 reproduces that run and the paired difference isolates the log-ratio term.
+#  * Stability (R3 D2 risk 1): two independent scoring passes on a 2,000-row inner-fold subsample
+#    must agree at Spearman >= 0.98; otherwise the mask count is doubled (up to max_masks).
+#  * Registry: model mgc_good_disco, split outer_fold_0_s4x_mgc (never pools with the anchor,
+#    D-020), notes 'task=S4X policy=any_positive', run_id s4x_mgc_<variant>_f0_s<seed>.
+task: S4X
+label_policy: any_positive
+outer_fold: 0
+seeds: [0, 1, 2]
+model: mgc_good_disco
+signals: data/cache/signals_250hz.f32
+metadata: data/cache/metadata.parquet
+splits: configs/splits/frozen_splits.json
+features_root: data/cache/features
+anchor_features: anchor_good_disco          # P4 probes (the MGC's frozen representation) + the fusion's anchor-recipe head
+anchor_head_config: configs/anchor_rebaseline.yaml
+anchor_run: results/runs/anchor_rebaseline_f{k}_s{seed}
+results_root: results/runs
+registry_path: null                         # null = results/registry.jsonl
+provisional: false
+
+heads:
+  diff:                                     # R3 D2: class-conditional per-patch diffusion head
+    train: {head_kind: diffusion}
+    variants: {llr: mgc, fused: mgc_fused}
+  gauss:                                    # R3 D2-gauss: class means, fixed isotropic variance
+    train: {head_kind: gauss}
+    variants: {gauss: mgc_gauss, gaussfused: mgc_gauss_fused}
+  gausscode:                                # the Gaussian control trained on CODE-15% rows only
+    train: {head_kind: gauss, train_sources: [CODE-15%]}
+    variants: {gausscode: mgc_gauss_code}
+  diffcode:                                 # R3 D2-code; implemented, NOT queued (cost; rule 11)
+    train: {head_kind: diffusion, train_sources: [CODE-15%]}
+    variants: {code: mgc_code}
+
+train:                                      # src.generative.mgc.TrainConfig
+  width: 1024
+  depth: 3
+  batch_records: 64
+  draws_per_token: 2                        # MAR's diffusion batch multiplier (R = 2 in R3)
+  label_dropout: 0.15
+  lr: 1.0e-4
+  weight_decay: 0.05
+  warmup_steps: 500
+  samples_per_epoch: 100000                 # balanced (1/count(class)) draws with replacement; validated after each
+  max_epochs: 12
+  patience: 4
+  min_epochs: 4                             # GPU-smoke pilots (inner fold only): the inner-fold AUROC of the log-ratio
+                                            # rose, dipped below 0.5 at ~60-100k samples, then recovered by 160k
+  ema_decay: 0.999
+  grad_clip: 1.0
+  val_masks: 2
+  val_fraction: 0.4                         # per-epoch validation on a seeded 40% of the inner fold
+  val_permutations: 50
+  num_workers: 6
+
+score:                                      # src.generative.mgc.ScoreConfig (+ the stability rule)
+  masks: 16                                 # R3: K = 16 masks, one antithetic eps pair each (32 eps draws)
+  max_masks: 32                             # cost cap (S4X budget); a failed stability rule is reported, not hidden
+  masked_copies: 384                        # records per forward = 384 // masks (peak ~7 GB; GPUs are shared)
+  token_chunk: 65536
+  tau_sampling: stratified
+  tau_bands: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+  num_workers: 4
+  stability_rows: 2000
+  stability_min_spearman: 0.98
+  val_fraction: 0.5                         # fusion weight chosen on a seeded, class-stratified half of the inner fold
+  train_pool_rows: 20000                    # seeded subset of the training rows: DA offset, z-scores
+
+fusion:
+  alphas: [0.0, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
+  tolerance: 0.01
+
+eval:                                       # as configs/anchor_rebaseline.yaml
+  metrics: [tpr_at_5, auroc, auprc]
+  n_bootstrap: 1000
+  ci_permutations: 16
+  point_permutations: 10000
+  interior_point_permutations: 1000
+  n_jobs: 8
+  p3_replicates: 5
+  p3_prevalence: 0.02
+  p4_max_train: 20000

@@ -1,0 +1,41 @@
+# S4X wave 3, arm W3-1 `tcmae_e30` (docs/journal/S4X_DESIGN.md section 6, written before any wave-3
+# result): configs/s4x/tcmae.yaml with a 30-epoch budget instead of 10 and nothing else changed. The
+# warm-up stays at 1 epoch, as in the 30-epoch `none` control it is paired with (D-025's long-budget
+# encoders none_per_lead_b0_e30_f0_s{0,1,2}: configs/objectives/none.yaml + --epochs 30, warmup_epochs 1).
+# Question: does territory-conditional decoding gain more with a longer budget?
+# S4X arm tcmae -- territory-conditional masked reconstruction (research note R4
+# section 5.2, "Arm E"; docs/journal/S4X_DESIGN.md; DECISIONS.md D-033).
+# Lead l's decoder also receives W_c . (leave-one-out mean of the token-0 SEP of
+# the other leads in its territory: inferior II/III/aVF, lateral I/aVL/V5/V6,
+# septal V1/V2, anterior V3/V4; aVR -> mean of the other 11 leads), added to every
+# decoder token; the loss is the anchor's masked-patch MSE. Encoder per-lead and
+# untouched. Plugin: src/objectives/s4x_recon.py.
+# D-019 protocol, fields copied from configs/objectives/none.yaml (continued
+# pretraining from good_disco, fold 0, batch 100, mask 0.9), except epochs: 30.
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 30
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+num_workers: 4
+device: cuda:0
+name: tcmae_e30
+objective: plugin
+plugin: src.objectives.s4x_recon:TerritoryConditionalMAE
+plugin_kwargs:
+  # R4: context dropout p = 0.5 per (record, lead).
+  ctx_drop: 0.5
+  # R4: W_c weight and bias zero-initialised so step 0 is the anchor; no further
+  # ramp is specified, hence 0.0 (no warm-up beyond the zero initialisation).
+  ctx_warmup: 0.0
+  # R4 sketch default: aVR gets the leave-one-out mean of all other leads.
+  avr_context: global
+encoder_mode: per_lead
+beta: 0.0
+beta_schedule: constant

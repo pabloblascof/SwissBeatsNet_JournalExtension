@@ -1,0 +1,45 @@
+# S4X control vind for vshare (DECISIONS.md D-033; research note R2 section 6: "independent per-lead
+# VAEs, the same scaffold with an N(0, I) prior and no cross-lead coupling"). src/objectives/s4x_variational.py.
+# Identical to configs/s4x/vshare.yaml -- same heads, decoders, target, weights and schedules -- except
+# that the shared block's prior is N(0, I) independently per lead (vshare at alpha = 1), so it carries
+# no mixture settings. D-019 protocol, fields copied from configs/objectives/none.yaml; beta stays 0.
+arch: anchor
+init: good_disco
+mask_ratio: 0.9
+epochs: 10
+warmup_epochs: 1
+batch_size: 100
+base_lr: 1.0e-4
+weight_decay: 0.05
+grad_clip: 1.0
+amp: true
+diag_batch: 100
+num_workers: 4
+device: cuda:0
+name: vind
+objective: plugin
+plugin: src.objectives.s4x_variational:IndependentLeadVAE
+plugin_kwargs:
+  target: median_beat_v1
+  beat_pre: 62
+  beat_post: 138
+  beat_min_quality: 0.5
+  rho_post: 0.5
+  d_shared: 32
+  d_private: 32
+  lead_embed_dim: 32
+  head_hidden: 512
+  logvar_min: -8.0
+  logvar_max: 4.0
+  dec_lead_dim: 16
+  dec_hidden: 512
+  stopgrad_shared: true
+  lambda_lat: 0.25
+  sigma_x: 1.0
+  beta_shared: 0.01
+  beta_private: 0.01
+  free_bits_private: 2.0
+  kl_warmup: 0.1
+encoder_mode: per_lead
+beta: 0.0
+beta_schedule: constant

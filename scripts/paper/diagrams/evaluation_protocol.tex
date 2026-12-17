@@ -1,0 +1,156 @@
+% Evaluation protocol: frozen patient-disjoint folds, what each stage reads, and the path to the single shot.
+% Double column, 15 cm.
+% Checked against: configs/splits/frozen_splits.json (5 outer, 4 global inner folds; D-016, D-018),
+% src/run.py (plan_rows, inner_eval_fold), src/objectives/pretrain_full.py (val_inner_fold 3),
+% configs/own_encoder/mc_mse.yaml, configs/own_encoder_heads/*_{inner3,outer}_s4c.yaml,
+% docs/journal/S4C_IMPROVE.md, docs/journal/REGISTRATION_v2.md sections 1, 5, 6.
+\documentclass[border=0pt]{standalone}
+\input{sbn_diagram_style}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+\useasboundingbox (0,0) rectangle (15,-15.42);
+
+\tikzset{
+  inner3/.style={pattern={Lines[angle=45, distance=2.2bp, line width=0.5bp]}, pattern color=sbnInkTwo},
+}
+
+% =========================================================================
+% (a) the split
+% =========================================================================
+\node[sbn panel] at (0,-0.36) {(a)};
+\node[sbn title] at (0.62,-0.36) {Frozen patient-disjoint split};
+
+\def\cw{0.98}\def\ch{0.46}\def\gx{1.0}\def\gy{-1.62}\def\sw{0.225}
+% column headers: the outer fold a patient belongs to
+\node[sbn note, anchor=base] at ({\gx+2.5*\cw},-1.12) {outer fold of the patient};
+\foreach \c in {0,...,4}{\node[sbn text, anchor=base] at ({\gx+(\c+0.5)*\cw},\gy+0.1) {\c};}
+\node[sbn note, anchor=base east, align=right] at (\gx-0.1,\gy+0.1) {fold \textit{k}};
+
+\foreach \k in {0,...,4}{
+  \pgfmathsetmacro{\yy}{\gy-\k*(\ch+0.08)}
+  \node[sbn text, anchor=east] at (\gx-0.1,\yy-\ch/2) {\textit{k}\,=\,\k};
+  \foreach \c in {0,...,4}{
+    \pgfmathsetmacro{\xx}{\gx+\c*\cw}
+    \ifnum\c=\k
+      \fill[sbnInkTwo] (\xx+0.03,\yy) rectangle (\xx+\cw-0.03,\yy-\ch);
+      \node[sbn text, text=white, anchor=center] at (\xx+\cw/2,\yy-\ch/2) {report};
+    \else
+      \foreach \j in {0,1,2}{
+        \fill[sbnPaperTwo] (\xx+0.03+\j*\sw,\yy) rectangle ++(\sw,-\ch);
+        \draw[white, line width=0.5bp] (\xx+0.03+\j*\sw+\sw,\yy) -- ++(0,-\ch);
+      }
+      \fill[white] (\xx+0.03+3*\sw,\yy) rectangle (\xx+\cw-0.03,\yy-\ch);
+      \fill[inner3] (\xx+0.03+3*\sw,\yy) rectangle (\xx+\cw-0.03,\yy-\ch);
+      \draw[sbnInkTwo, line width=\sbnlw] (\xx+0.03,\yy) rectangle (\xx+\cw-0.03,\yy-\ch);
+    \fi
+  }
+}
+% per-fold record counts (registered)
+\def\tx{5.98}\def\tcw{1.33}
+\node[sbn note, anchor=base] at (\tx+1.5*\tcw,-0.72) {records};
+\foreach \i/\lab in {0/{pretraining\\ pool\strut}, 1/{selection\\ set\strut}, 2/{reporting\\ fold\strut}}{
+  \node[sbn note, anchor=south, align=center] at (\tx+\i*\tcw+\tcw/2,\gy+0.02) {\lab};
+}
+\draw[sbn hair] (\tx+0.1,-0.82) -- (\tx+3*\tcw-0.1,-0.82);
+\foreach \k/\pre/\sel/\rep in {0/{\sbnn{nrec-pre0}}/{\sbnn{nrec-sel0}}/{\sbnn{nrec-outer0}},
+                               1/{\sbnn{nrec-pre1}}/{\sbnn{nrec-sel1}}/{\sbnn{nrec-outer1}},
+                               2/{\sbnn{nrec-pre2}}/{\sbnn{nrec-sel2}}/{\sbnn{nrec-outer2}},
+                               3/{\sbnn{nrec-pre3}}/{\sbnn{nrec-sel3}}/{\sbnn{nrec-outer3}},
+                               4/{\sbnn{nrec-pre4}}/{\sbnn{nrec-sel4}}/{\sbnn{nrec-outer4}}}{
+  \pgfmathsetmacro{\yy}{\gy-\k*(\ch+0.08)-\ch/2}
+  \node[sbn text, anchor=east] at (\tx+\tcw-0.15,\yy) {\pre};
+  \node[sbn text, anchor=east] at (\tx+2*\tcw-0.15,\yy) {\sel};
+  \node[sbn text, anchor=east] at (\tx+3*\tcw-0.15,\yy) {\rep};
+}
+
+% legend of the grid
+\def\lx{10.2}\def\ly{-1.62}
+\fill[sbnPaperTwo] (\lx,\ly) rectangle ++(0.42,-0.3);
+\node[sbn text, anchor=north west, text width=4.22cm] at (\lx+0.56,\ly+0.04)
+  {inner folds 0--2 of the pool: encoder pretraining (no labels), head fitting};
+\fill[white] (\lx,\ly-1.08) rectangle ++(0.42,-0.3); \fill[inner3] (\lx,\ly-1.08) rectangle ++(0.42,-0.3);
+\draw[sbnInkTwo, line width=\sbnlw] (\lx,\ly-1.08) rectangle ++(0.42,-0.3);
+\node[sbn text, anchor=north west, text width=4.22cm] at (\lx+0.56,\ly-1.04)
+  {inner fold 3: held out of the fold's encoder pretraining; the selection set};
+\fill[sbnInkTwo] (\lx,\ly-2.16) rectangle ++(0.42,-0.3);
+\node[sbn text, anchor=north west, text width=4.22cm] at (\lx+0.56,\ly-2.12)
+  {reporting fold \textit{k}: read only after each pre-declared decision};
+\node[sbn note, anchor=north west, text width=8.95cm] at (\gx,-4.42)
+  {Patients, not records, are assigned (\sbnn{npat-outer0} per outer fold), stratified by source, ever-positive
+   status, age band and sex; one global four-way inner assignment.};
+
+% =========================================================================
+% (b) who reads what
+% =========================================================================
+\node[sbn panel] at (0,-5.92) {(b)};
+\node[sbn title] at (0.62,-5.92) {Which data each stage reads (reporting fold \textit{k})};
+
+\def\mx{3.75}\def\mw{2.8125}\def\my{-6.88}\def\rr{0.78}
+\foreach \c/\lab in {0/{inner folds 0--2\\ of the pool\strut}, 1/{inner fold 3\\ of the pool\strut},
+                     2/{reporting\\ fold \textit{k}\strut}, 3/{hidden\\ cohorts\strut}}{
+  \node[sbn note, anchor=south, align=center, text=sbnInk] at ({\mx+(\c+0.5)*\mw},\my+0.08) {\lab};
+}
+% header swatches (the encodings of (a))
+\fill[sbnPaperTwo] (\mx+0.15,\my) rectangle (\mx+\mw-0.15,\my-0.09);
+\fill[inner3] (\mx+\mw+0.15,\my) rectangle (\mx+2*\mw-0.15,\my-0.09);
+\draw[sbnInkTwo, line width=\sbnlwhair] (\mx+\mw+0.15,\my) rectangle (\mx+2*\mw-0.15,\my-0.09);
+\fill[sbnInkTwo] (\mx+2*\mw+0.15,\my) rectangle (\mx+3*\mw-0.15,\my-0.09);
+\draw[sbn dashframe] (\mx+3*\mw+0.15,\my) rectangle (\mx+4*\mw-0.15,\my-0.09);
+
+\newcommand{\mrow}[2]{% index, label
+  \pgfmathsetmacro{\ry}{\my-0.18-#1*\rr}
+  \node[sbn text, anchor=north west, text width=3.55cm] at (0,\ry-0.1) {#2};
+  \draw[sbn hair] (0,\ry-\rr) -- (15,\ry-\rr);
+}
+\newcommand{\mcell}[3]{% row, col, text
+  \pgfmathsetmacro{\ry}{\my-0.18-#1*\rr}
+  \node[sbn text, anchor=center, text width=2.6cm, align=center] at ({\mx+(#2+0.5)*\mw},\ry-\rr/2) {#3};
+}
+\newcommand{\no}{\textcolor{sbnRule}{—}}
+\mrow{0}{\textbf{Fold-\textit{k} encoder}\\ pretraining}
+\mcell{0}{0}{\textbf{pretrain}\\ no labels}\mcell{0}{1}{\no}\mcell{0}{2}{\no}\mcell{0}{3}{\no}
+\mrow{1}{\textbf{Selection} runs,\\ waves A--D}
+\mcell{1}{0}{\textbf{fit} heads}\mcell{1}{1}{\textbf{score}\\ (selection)}\mcell{1}{2}{\no}\mcell{1}{3}{\no}
+\mrow{2}{\textbf{Reporting} runs,\\ 3 head seeds}
+\mcell{2}{0}{\textbf{fit} heads}\mcell{2}{1}{\textbf{fit} heads}\mcell{2}{2}{\textbf{score}\\ (confirmation)}
+\mcell{2}{3}{\no}
+\mrow{3}{\textbf{Registered model}\\ (all-data fit)}
+\pgfmathsetmacro{\ry}{\my-0.18-3*\rr}
+\node[sbn text, anchor=center, text width=7.6cm, align=center] at ({\mx+1.5*\mw},\ry-\rr/2)
+  {\textbf{pretrain} and \textbf{fit} on all \sbnn{nrec-all} training records; no fold held out};
+\mcell{3}{3}{\textbf{score} once};
+\draw[sbn rule] (0,\my-0.18) -- (15,\my-0.18);
+\node[sbn note, anchor=north west, text width=15cm] at (0,\my-0.32-4*\rr)
+  {Selection pairs each candidate with its comparator by outer fold and head seed and tests the fold-clustered mean
+   gain (one-sided, Holm within each wave). No selection set contains its own reporting fold; inner folds are
+   global, so part of each reporting fold lies in other folds' selection sets.};
+
+% =========================================================================
+% (c) from rules to the single shot
+% =========================================================================
+\node[sbn panel] at (0,-11.98) {(c)};
+\node[sbn title] at (0.62,-11.98) {From pre-declared rules to one containerised run};
+
+\def\ty{-13.42}
+\tikzset{tl/.style={sbn box, minimum height=1.86cm, text width=#1, align=center, anchor=west}}
+\node[tl=1.12cm] (wA) at (0,\ty) {\textbf{Wave A}\\ \sbnn{wa-n} tested};
+\node[tl=1.12cm, right=0.36cm of wA] (wB) {\textbf{Wave B}\\ \sbnn{wb-n} tested};
+\node[tl=1.48cm, right=0.36cm of wB] (wC) {\textbf{Wave C}\\ \sbnn{wc-n} tested, no stacking};
+\node[tl=1.5cm, fill=sbnPaper, right=0.36cm of wC] (st) {\textbf{Single model}\\ (author decision)};
+\node[tl=1.12cm, right=0.36cm of st] (wD) {\textbf{Wave D}\\ \sbnn{wd-n} tested};
+\node[tl=2.1cm, fill=sbnPaper, right=0.36cm of wD] (reg)
+  {\textbf{Registration}\\ model folder hash-pinned (\sbnn{pins-n} files)};
+\node[tl=2.68cm, sbn emph, anchor=east] (shot) at (15,\ty)
+  {\textbf{Single shot}: one container run over the three hidden cohorts; tests C1 and C2};
+\foreach \a/\b in {wA/wB, wB/wC, wC/st, st/wD, wD/reg, reg/shot}{\draw[sbn arrow] (\a) -- (\b);}
+\node[sbn note, anchor=south west] at (0,\ty+1.06)
+  {each wave's rule declared and dated before its results existed};
+\draw[sbn brace] ($(wA.south west)+(0,-0.1)$) -- ($(wD.south east)+(0,-0.1)$);
+\node[sbn note, anchor=north, text width=8.4cm, align=center] at ($(wA.south west)!0.5!(wD.south east)+(0,-0.26)$)
+  {\sbnn{s4c-total} candidates in all, each judged on inner fold 3; reporting folds read after each decision,
+   for confirmation only};
+\draw[sbn brace] ($(reg.south west)+(0,-0.1)$) -- ($(shot.south east)+(0,-0.1)$);
+\node[sbn note, anchor=north, text width=5.2cm, align=center] at ($(reg.south west)!0.5!(shot.south east)+(0,-0.26)$)
+  {tagging the registration and submitting are the authors' actions};
+\end{tikzpicture}
+\end{document}

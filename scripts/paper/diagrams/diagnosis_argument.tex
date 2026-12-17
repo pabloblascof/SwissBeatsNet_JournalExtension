@@ -1,0 +1,146 @@
+% The paper's argument: screening population -> training positives enriched for cardiac damage
+% -> detection rate higher in positives with conduction abnormalities -> fall on ELSA-Brasil; and the treatment
+% asymmetry. Double column, 15 cm. The arrows are the paper's hypothesis, not established causes (01 section 5; the
+% organisers also cite different ECG machines). The step-3 rates belong to the registered model's fold-specific
+% encoders, not to its all-data fit (12 section 6.2).
+% Encodings: the Chagas class by neutral fills (dark = positive, light = negative), never the class red, because
+% step 4 carries the CinC entry's orange; the registered model in its blue; other entries as ink circles (figstyle).
+% Checked against: docs/paper_handoff/01_STORY_AND_CLAIMS.md sections 1-3 (allowed wording of the clinical
+% premise), Reyna et al. 2025 (arXiv:2510.02202; quotes), Morillo et al. 2015 (BENEFIT), registry rows
+% (S9.diagrams shares, the registered model's L2_P2 frames, published leaderboard rows) resolved by
+% _diagram_numbers.py.
+\documentclass[border=0pt]{standalone}
+\input{sbn_diagram_style}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+\useasboundingbox (0,0) rectangle (15,-15.3);
+
+% =========================================================================
+% (a) the chain
+% =========================================================================
+\node[sbn panel] at (0,-0.36) {(a)};
+\node[sbn title] at (0.62,-0.36) {The argument: from the training positives to the screening-like cohort};
+\node[sbn note, anchor=base east, font=\sbnfont\itshape] at (15,-0.78) {arrows: links the paper hypothesises, not established causes};
+
+\def\hx{4.15}% width of the claim column
+\def\ex{4.55}% left edge of the evidence column
+% a step: #1 top, #2 height, #3 number, #4 claim
+\newcommand{\step}[4]{%
+  \draw[sbn frame, fill=sbnPaper] (0,#1) rectangle (\hx,#1-#2);
+  \draw[sbn frame] (\ex-0.15,#1) rectangle (15,#1-#2);
+  \node[circle, fill=sbnInkTwo, text=white, font=\sbnfont\bfseries, inner sep=0pt, minimum size=11bp]
+    at (0.33,#1-0.33) {#3};
+  \node[sbn text, font=\sbnfont\bfseries, anchor=north west, text width=3.35cm] at (0.62,#1-0.17) {#4};}
+\newcommand{\link}[2]{\draw[sbn arrow] (\hx/2,#1) -- (\hx/2,#2);}
+
+% ---- step 1 ------------------------------------------------------------------------------------
+\def\ta{-0.98}
+\step{\ta}{1.62}{1}{Screening targets a largely asymptomatic population}
+\node[sbn text, anchor=north west, text width=10.2cm] at (\ex,\ta-0.15)
+  {\textbf{ELSA-Brasil}: adult civil servants, seropositive at native prevalence (\sbnn{elsa-prev}), without
+   oversampling. The organisers describe ``a more asymptomatic patient population and different ECG machines and
+   collection practices''; the cohort ``best mirrors the potential data for a national ECG-based screening
+   campaign''.};
+\link{\ta-1.62}{-2.92}
+
+% ---- step 2: conduction labels by class in CODE-15% -------------------------------------------
+\def\tb{-2.92}
+\step{\tb}{2.62}{2}{Training positives are enriched for cardiac damage}
+\node[sbn text, anchor=north west, text width=10.2cm] at (\ex,\tb-0.15)
+  {\textbf{SaMi-Trop} (the only confirmed positives): chronic Chagas cardiomyopathy. \textbf{CODE-15\%}: share
+   of records with each text-mined label.};
+% horizontal bars, 0-1 scale = 4.4 cm; the class by fill: dark = positive, light = negative
+\def\bx{9.45}\def\bs{4.4}
+\newcommand{\clsbar}[4]{% y, share 0-1, positive (1) or negative (0), label
+  \pgfmathsetmacro{\bl}{max(0.02,#2*\bs)}
+  \ifnum#3=1 \fill[sbnInkTwo] (\bx,#1-0.12) rectangle ++(\bl,0.24);
+  \else \fill[sbnRule] (\bx,#1-0.12) rectangle ++(\bl,0.24);
+        \draw[sbnInkTwo, line width=\sbnlwhair] (\bx,#1-0.12) rectangle ++(\bl,0.24); \fi
+  \node[sbn text, anchor=east] at (\bx-0.1,#1) {\ifnum#3=1 positive\else negative\fi};
+  \node[sbn text, anchor=west] at (\bx+\bl+0.08,#1) {#4};}
+\node[sbn text, font=\sbnfont\bfseries, anchor=west] at (\ex,\tb-1.26) {RBBB};
+\clsbar{\tb-1.08}{\sbnv{rbbbx-code-pos}}{1}{\sbnn{rbbb-code-pos}}
+\clsbar{\tb-1.44}{\sbnv{rbbbx-code-neg}}{0}{\sbnn{rbbb-code-neg}}
+\node[sbn text, font=\sbnfont\bfseries, anchor=west, text width=3.5cm] at (\ex,\tb-2.13)
+  {none of the six labelled abnormalities};
+\clsbar{\tb-1.95}{\sbnv{nnx-code-pos}}{1}{\sbnn{nn-code-pos}}
+\clsbar{\tb-2.31}{\sbnv{nnx-code-neg}}{0}{\sbnn{nn-code-neg}}
+\draw[sbnInkTwo, line width=\sbnlw] (\bx,\tb-0.88) -- (\bx,\tb-2.5);
+\link{\tb-2.62}{-5.86}
+
+% ---- step 3: detection rate by phenotype, the registered model's fold-specific encoders ---------
+\def\tc{-5.86}
+\step{\tc}{1.98}{3}{Detection is higher with conduction abnormalities}
+\node[sbn text, anchor=north west, text width=10.2cm] at (\ex,\tc-0.15)
+  {\textbf{Registered model}, fold-specific encoders (reporting folds 0--4 × 3 head seeds): true-positive rate in
+   the top 5\% by phenotype of the positives (CODE-15\% positives of the six-label stratum; records ≥\,8\,s; 2\%
+   prevalence).};
+\newcommand{\ratebar}[3]{% y, value 0-1, label
+  \pgfmathsetmacro{\bl}{max(0.02,#2*\bs)}
+  \fill[sbnEone] (\bx,#1-0.12) rectangle ++(\bl,0.24);
+  \node[sbn text, anchor=east] at (\bx-0.1,#1) {#3};}
+\ratebar{\tc-1.33}{\sbnv{e1-l2-abn}}{≥\,1 of the six abnormalities}
+\node[sbn text, anchor=west] at (\bx+\sbnv{e1-l2-abn}*\bs+0.08,\tc-1.33) {\sbnn{e1-l2-abn}};
+\ratebar{\tc-1.71}{\sbnv{e1-l2-nn}}{near-normal}
+\node[sbn text, anchor=west] at (\bx+\sbnv{e1-l2-nn}*\bs+0.08,\tc-1.71) {\sbnn{e1-l2-nn}};
+\draw[sbnInkTwo, line width=\sbnlw] (\bx,\tc-1.12) -- (\bx,\tc-1.92);
+\link{\tc-1.98}{-8.16}
+
+% ---- step 4: published AUROC ---------------------------------------------------------------------
+\def\td{-8.16}
+\step{\td}{2.55}{4}{Skill falls to chance on the screening-like cohort}
+\node[sbn text, anchor=north west, text width=10.2cm] at (\ex,\td-0.15)
+  {Published AUROC (0.5 = chance) on the three hidden test cohorts: \sbninlinemark{Anchor}\,CinC~entry~2813
+   (values at right), \sbninlinemark{Entry}\,the winning entry (rank 1).};
+\def\axl{7.3}\def\axw{5.0}% 0.5 .. 0.8
+\newcommand{\aucx}[1]{\axl+(#1-0.5)/0.3*\axw}
+\foreach \lab/\yy in {REDS-II/1.05, SaMi-Trop 3/1.43, ELSA-Brasil/1.81}{
+  \node[sbn text, anchor=east] at (\axl-0.12,\td-\yy) {\lab};
+  \draw[sbn hair] (\axl,\td-\yy) -- (\axl+\axw,\td-\yy);
+}
+\draw[sbnRule, line width=\sbnlw, dash pattern=on 3bp off 2bp] (\axl,\td-0.88) -- (\axl,\td-2.02);
+\foreach \t in {0.5,0.6,0.7,0.8}{
+  \draw[sbnInkTwo, line width=\sbnlw] ({\aucx{\t}},\td-2.02) -- ++(0,-0.07);
+  \node[sbn text, anchor=north] at ({\aucx{\t}},\td-2.09) {\t};
+}
+\draw[sbnInkTwo, line width=\sbnlw] (\axl,\td-2.02) -- (\axl+\axw,\td-2.02);
+\newcommand{\aucdots}[3]{% y offset, winner AUROC, 2813 AUROC
+  \node[mk entry] at ({\aucx{#2}},\td-#1) {};
+  \node[mk s=sbnAnchor, minimum size=5.4bp] at ({\aucx{#3}},\td-#1) {};}
+\aucdots{1.05}{\sbnv{win-reds-auc}}{\sbnv{e2813-reds-auc}}
+\aucdots{1.43}{\sbnv{win-samithree-auc}}{\sbnv{e2813-samithree-auc}}
+\aucdots{1.81}{\sbnv{win-elsa-auc}}{\sbnv{e2813-elsa-auc}}
+\node[sbn text, anchor=west] at (\axl+\axw+0.3,\td-1.05) {\sbnn{e2813-reds-auc}};
+\node[sbn text, anchor=west] at (\axl+\axw+0.3,\td-1.43) {\sbnn{e2813-samithree-auc}};
+\node[sbn text, font=\sbnfont\bfseries, anchor=west] at (\axl+\axw+0.3,\td-1.81) {\sbnn{e2813-elsa-auc}};
+
+% =========================================================================
+% (b) the asymmetry
+% =========================================================================
+\node[sbn panel] at (0,-11.33) {(b)};
+\node[sbn title] at (0.62,-11.33)
+  {The detected end of the disease spectrum is where treatment has not been shown to help};
+
+\def\sy{-12.45}
+\node[sbn text, font=\sbnfont\itshape, anchor=base west] at (0,\sy+0.55) {Chronic \textit{Trypanosoma cruzi} infection};
+\draw[sbn arrow] (5.0,\sy+0.42) -- (15,\sy+0.42);
+\node[sbn text, anchor=base east] at (15,\sy+0.55) {ECG detectors flag more of these patients};
+% the spectrum in three flat steps (no gradient): white, light, mid grey
+\draw[sbn frame, fill=white] (0,\sy+0.25) rectangle (5,\sy-0.25);
+\draw[sbn frame, fill=sbnGrid] (5,\sy+0.25) rectangle (10,\sy-0.25);
+\draw[sbn frame, fill=sbnRule] (10,\sy+0.25) rectangle (15,\sy-0.25);
+\node[sbn text] at (2.5,\sy) {seropositive, normal ECG};
+\node[sbn text] at (7.5,\sy) {conduction abnormalities (e.g.\ RBBB)};
+\node[sbn text, font=\sbnfont\bfseries] at (12.5,\sy) {established cardiomyopathy};
+
+\node[sbn box, anchor=north west, text width=7.05cm, align=left, minimum height=1.58cm] (early) at (0,\sy-0.5)
+  {\textbf{Earlier disease}: treatment is recommended (Nunes et al.\ 2018), but the evidence is weaker and concerns
+   parasitological endpoints (Villar et al.\ 2014).};
+\node[sbn box, anchor=north east, text width=7.05cm, align=left, minimum height=1.58cm] (late) at (15,\sy-0.5)
+  {\textbf{Established cardiomyopathy}: in BENEFIT (\textit{n}\,=\,\sbnn{benefit-n}) benznidazole reduced parasite
+   detection but not cardiac clinical deterioration (\sbnn{benefit-bzn} vs \sbnn{benefit-placebo}; Morillo et al.\
+   2015).};
+\node[sbn emph, anchor=north, text width=14.7cm, minimum width=14.96cm] at (7.5,\sy-2.33)
+  {The patients these detectors find most reliably are those with the least demonstrated antiparasitic benefit.};
+\end{tikzpicture}
+\end{document}
