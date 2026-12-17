@@ -88,9 +88,7 @@ To regenerate the tables without rerunning the experiments, decompress the inclu
 
 ## Weights
 
-The registered model's weights are in the tree of tag `entry-F32` (`model_v2c/`) and are archived on Zenodo
-(DOI to be added on release). The age-and-sex model is a few coefficients in `model_v3/demographics.json` on
-`age-sex-baseline`.
+The model weights will be available on Zenodo (link to be added).
 
 ## Citation
 
