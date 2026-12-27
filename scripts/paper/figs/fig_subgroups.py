@@ -146,7 +146,7 @@ def age_bands(ax) -> list[str]:
     ax.set_xticklabels([b[1] for b in bands])
     ax.set_xlim(-0.3, len(bands) - 0.7)
     ax.set_xlabel("Age band of the CODE-15% positives (years)")
-    ax.set_ylabel("Format-matched AUROC,\nregistered model")
+    ax.set_ylabel("Format-matched AUROC,\nSwissBeatsNet")
     fs.grid(ax, "y")
     ax.legend(loc="lower right")
     return ["S9.biases:auroc_fm_code15_age_<band> / mean and auroc_within_code15_age_<band> / mean "

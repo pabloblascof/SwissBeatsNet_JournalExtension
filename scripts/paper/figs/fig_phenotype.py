@@ -30,9 +30,9 @@ STRATA_ABNORMAL, STRATA_NEAR_NORMAL = "L2_P2_abnormal", "L2_P2_near_normal"
 #: Panel (b) rows, top to bottom: (selector, display label, figstyle model key). A selector is "anchor",
 #: "registered", "journal" (build.py's reference rows) or a baseline / foundation registry model id.
 FAMILY_ROWS = (
-    ("registered", "Registered\nmodel", "e1"),
-    ("anchor", "CinC\nencoder", "anchor"),
-    ("journal", "In-domain\npretraining", "arm_c"),
+    ("registered", "SwissBeatsNet", "e1"),
+    ("anchor", "SwissBeatsNet\n(original)", "anchor"),
+    ("journal", "SwissBeatsNet\n(in-domain only)", "arm_c"),
     ("stmem_offshelf", "ST-MEM", "baseline"),
     ("baseline_resnet1d", "ResNet-1D", "baseline"),
     ("baseline_jidling_ref", "Jidling et al.", "baseline"),

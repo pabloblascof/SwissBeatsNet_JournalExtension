@@ -51,7 +51,7 @@ def test_published_table_rows_and_newest_config(tmp_path):
     out = tmp_path / "tab_published.tex"
     blocked = T.build_published(rows, out)
     text = out.read_text()
-    assert "SwissBeatsNet (entry 2813" in text and "Winner (Win)" in text and "Elsa Best, rank 7" in text
+    assert "SwissBeatsNet (original)" in text and "Winner (Win)" in text and "Elsa Best, rank 7" in text
     line = next(ln for ln in text.splitlines() if ln.startswith("Median of 39 ranked"))
     assert "0.200 \\small{[0.100, 0.300]}" in line and "0.900" not in line
     # the AUROC and ranked-score medians are not in this registry: blocked, never invented
@@ -69,7 +69,7 @@ def test_cohorts_and_policies_block_without_rows(tmp_path):
         assert "342{,}755" in text
         # SaMi-Trop carries no conduction labels: not applicable, not blocked
         rbbb = next(ln for ln in text.splitlines() if ln.startswith("RBBB"))
-        assert rbbb.split(" & ")[2] == "--"
+        assert rbbb.split(" & ")[2] in ("N.R.", "--")  # Table 1 prints N.R. (2026-12-26); the full S1 table a dash
         assert blocked > 0 and blocked == text.count("\\blocked[")
     def typeset(name: str) -> str:  # provenance comment lines are not typeset
         return "\n".join(ln for ln in (tmp_path / name).read_text().splitlines() if not ln.startswith("%%"))
@@ -98,7 +98,7 @@ def test_cohorts_main_table_hidden_block(tmp_path):
     age = next(ln for ln in text.splitlines() if ln.startswith("Age, median"))
     assert age.split(" & ")[1] == "54 (37--70)"
     rate = next(ln for ln in text.splitlines() if ln.startswith("Sampling rate as released"))
-    assert rate.split(" & ")[3] == "500" and rate.split(" & ")[4].startswith("--")
+    assert rate.split(" & ")[3] == "500" and rate.split(" & ")[4].startswith("N.A.")
     assert "\\textit{Hidden test cohorts} & REDS-II test & SaMi-Trop 3 & ELSA-Brasil & \\\\" in text
     scored = next(ln for ln in text.splitlines() if ln.startswith("Records scored"))
     assert scored.split(" & ")[1] == "13{,}720" and scored.split(" & ")[2] == "\\blocked[published fact]"
@@ -125,11 +125,11 @@ def test_heldout_table_rows_and_blocked_demographics(tmp_path):
     # no registered run in the registry: both registered rows blocked, under their own tags
     blocked = T.build_heldout(rows, out)
     text = out.read_text()
-    f32 = next(ln for ln in text.splitlines() if ln.startswith("SwissBeatsNet (ours) & 0.212") or (ln.startswith("SwissBeatsNet (ours)") and "blocked[S7.5]" in ln))
+    f32 = next(ln for ln in text.splitlines() if ln.startswith("SwissBeatsNet (retrained) &"))
     demo = next(ln for ln in text.splitlines() if ln.startswith("Logistic regression (age, sex) &"))
     assert f32.count("\\blocked[S7.5]") == 7 and demo.count("\\blocked[S7.5b]") == 7
     assert blocked == text.count("\\blocked[")
-    assert "SwissBeatsNet (ours) & 0.226 & 0.286" in text and "\nWin & " in text
+    assert "SwissBeatsNet (original) & 0.226 & 0.286" in text and "\nWin & " in text
     # F32's rows (as ingest_heldout writes them) fill its row; the mean is the three-cohort mean of TPR@5%
     ho = []
     for (es, _, _), t, a in zip(T.COHORTS, (0.279, 0.304, 0.054), (0.730, 0.741, 0.496)):
@@ -139,7 +139,7 @@ def test_heldout_table_rows_and_blocked_demographics(tmp_path):
                        notes="task=S7.5 single organiser-scored run"))
     T.build_heldout(rows + ho, out)
     text = out.read_text()
-    f32 = next(ln for ln in text.splitlines() if ln.startswith("SwissBeatsNet (ours) & 0.212") or (ln.startswith("SwissBeatsNet (ours)") and "blocked[S7.5]" in ln))
+    f32 = next(ln for ln in text.splitlines() if ln.startswith("SwissBeatsNet (retrained) &"))
     assert f32.split(" & ")[1:] == ["0.212", "0.279", "0.730", "0.304", "0.741", "0.054", "0.496 \\\\"]
     assert "\\blocked[S7.5]" not in text and text.count("\\blocked[S7.5b]") == 7
     assert "%% Source:" in text and "registered_demographics_v3" in text

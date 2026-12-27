@@ -157,8 +157,6 @@ def panel_c(ax) -> list[str]:
         fs.pointrange(ax, [st.value], [yi], [st.lo], [st.hi], orientation="h", color=fs.INK, marker="o",
                       markersize=4.0, markeredgecolor=fs.SURFACE)
     fs.reference_line(ax, 0.5, orientation="v")
-    ax.text(0.5, 0.985, " chance", transform=ax.get_xaxis_transform(), ha="left", va="top", fontsize=SMALL,
-            color=fs.INK_2)
     ax.set_yticks(y, [lab for _, lab in items])
     ax.set_xlim(0.45, 0.72)
     ax.set_xticks([0.45, 0.50, 0.55, 0.60, 0.65, 0.70])

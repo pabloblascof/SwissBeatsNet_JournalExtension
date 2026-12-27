@@ -698,7 +698,7 @@ def test_phenotype_main_is_the_duration_aware_six_label_subset(registry, tmp_pat
     assert _balanced(main)
     body = main.split(r"\midrule", 1)[1]
     assert "raw" not in body and "offset" not in body and "DA" not in body and "normal\\_ecg" not in main
-    assert build.ANCHOR_LABEL == "CinC encoder (entry 2813)"  # the display name the paper uses
+    assert build.ANCHOR_LABEL == "SwissBeatsNet (original)"  # the display name the paper uses (2026-12-26)
     # the anchor's level cells are the full table's L2 cells (same pooling, same formatting)
     full_l2 = next(ln for ln in full.split(f"\\textit{{{build.ANCHOR_LABEL}}}")[1].splitlines()
                    if ln.startswith("\\quad six-label, L2"))
@@ -1056,7 +1056,7 @@ def test_representation_gated_at_arm_level(tmp_path, monkeypatch):
     assert barlow[1:3] == [build.NOT_MEASURED] * 2  # arm present, below the bar: '--', never a number
     none = _line(tex, "Objective: none ($\\beta=0$)").rstrip(" \\").split(" & ")
     assert none[1].startswith("0.310 ") and "0.99" not in tex  # fold-1 encoders never pool into the fold-0 arm
-    assert "Centred inter-lead cosine" in tex and "S23_interlead_cosine_cls" not in tex
+    assert "Centered inter-lead cosine" in tex and "S23_interlead_cosine_cls" not in tex
     # No anchor rows in this registry: its two reference rows (five-fold top block,
     # fold 0 below the arms) are blocked, the arms are not.
     assert report["representation"].blocked == 2 * len(build.REPRESENTATION_COLUMNS)
@@ -1370,7 +1370,7 @@ def test_journal_row_sits_beside_the_anchor_and_pools_five_folds(tmp_path):
     battery = (tmp_path / "t" / "battery.tex").read_text()
     labels = _row_labels(battery)
     assert labels[:2] == [build.ANCHOR_LABEL, build.JOURNAL_LABEL]
-    assert "CinC encoder" in build.ANCHOR_LABEL and "entry 2813" in build.ANCHOR_LABEL
+    assert build.ANCHOR_LABEL == "SwissBeatsNet (original)"
     # The journal row pools all 15 runs (5 fold encoders x 3 head seeds); no S4.OWN mse_align arm row.
     cells = _line(battery, build.JOURNAL_LABEL).rstrip(" \\").split(" & ")
     col = 1 + [c[0] for c in build.BATTERY_COLUMNS].index("L2_P2_near_normal")
@@ -1458,7 +1458,7 @@ def test_reference_rows_open_every_table_in_order(tmp_path):
     battery = (tmp_path / "t" / "battery.tex").read_text()
     labels = _row_labels(battery)
     assert labels[:3] == [build.ANCHOR_LABEL, build.REGISTERED_LABEL, build.JOURNAL_LABEL]
-    assert "E1" in build.REGISTERED_LABEL and "fold-wise" in build.REGISTERED_LABEL and "in-domain" in build.JOURNAL_LABEL
+    assert build.REGISTERED_LABEL == "SwissBeatsNet" and "in-domain" in build.JOURNAL_LABEL
     col = 1 + [c[0] for c in build.BATTERY_COLUMNS].index("L2_P2_near_normal")
     expect = [r for r in rows if (r["model"], r["objective"], r.get("beta")) in E1
               and r["eval_set"] == "L2_P2_near_normal" and r["metric"] == "tpr_at_5"]

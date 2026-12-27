@@ -111,12 +111,12 @@
 % The "differs from 2813" badge: on a box's bottom edge, inside its right end (#2 = node name),
 % at the top edge, above the box, or inline in text (\sbndiff).
 \newcommand{\sbndiffbadge}[2][0.45]{%
-  \node[sbn diff, anchor=center] at ($(#2.south east)+(-#1,0)$) {≠\,2813};}
+  \node[sbn diff, anchor=center] at ($(#2.south east)+(-#1,0)$) {≠\,original};}
 \newcommand{\sbndiffbadgetop}[2][0.45]{%
-  \node[sbn diff, anchor=center] at ($(#2.north east)+(-#1,0)$) {≠\,2813};}
+  \node[sbn diff, anchor=center] at ($(#2.north east)+(-#1,0)$) {≠\,original};}
 \newcommand{\sbndiffbadgeabove}[1]{%
-  \node[sbn diff, anchor=south east] at ($(#1.north east)+(0,0.05)$) {≠\,2813};}
-\newcommand{\sbndiff}{\tikz[baseline=(sbndiffb.base)]\node[mk reset, sbn diff, inner ysep=0.8bp] (sbndiffb) {≠\,2813};}
+  \node[sbn diff, anchor=south east] at ($(#1.north east)+(0,0.05)$) {≠\,original};}
+\newcommand{\sbndiff}{\tikz[baseline=(sbndiffb.base)]\node[mk reset, sbn diff, inner ysep=0.8bp] (sbndiffb) {≠\,original};}
 
 % Cohort and model markers (figstyle shapes and colours) at a point (#1), and inline in text.
 \newcommand{\sbnmark}[2]{% #1 = cohort/model tag, #2 = coordinate

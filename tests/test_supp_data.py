@@ -209,7 +209,7 @@ def test_entries_full_lists_every_ranked_entry_with_tab_entries_cells(tmp_path):
     body = [ln for ln in out.read_text().splitlines() if not ln.startswith("%%")]
     entry_rows = [ln for ln in body if re.match(r"^\d+ & ", ln)]
     assert [int(ln.split(" & ")[0]) for ln in entry_rows] == list(range(1, 15))
-    assert "Unranked" not in out.read_text() and "Team 12 (ours)" in out.read_text()
+    assert "Unranked" not in out.read_text() and "Team 12 (original)" in out.read_text()
     T.build_entries(rows, tmp_path / "top.tex", path)
     top = [ln for ln in (tmp_path / "top.tex").read_text().splitlines() if re.match(r"^\d+ & ", ln)]
     # tab_entries' rows (top 10 and 2813, rank 12 here) are the full table's rows, cell for cell

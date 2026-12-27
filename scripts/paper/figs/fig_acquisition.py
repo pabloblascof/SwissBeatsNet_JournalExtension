@@ -49,7 +49,6 @@ def panel_notch_dumbbell(ax, R, used: set[str]) -> None:
     ax.set_xlim(0.35, 1.02)
     ax.set_xlabel("AUROC of the Chagas score, 10.2 s records")
     fs.reference_line(ax, 0.5, orientation="v")
-    SH.chance_label(ax)
     fs.grid(ax, "x")
 
 
@@ -65,8 +64,7 @@ def build(out_dir: Path) -> list[Path]:
     SH.panel_c2st(ax_a, R, used)
     fs.grid(ax_a, "x")
     top.legend(handles=SH.c2st_handles(), loc="outside upper center", ncol=3, columnspacing=1.4,
-               handletextpad=0.3, title="Signal summaries (first row) and frozen encoder features (second row)",
-               title_fontsize=fs.FONT_SIZES["small"])
+               handletextpad=0.3)
     SH.panel_acquisition(ax_b, R, used)
     panel_notch_dumbbell(ax_c, R, used)
     ax_c.legend(handles=SH.notch_handles(), loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2,

@@ -45,7 +45,7 @@ def build(out_dir: Path) -> list[Path]:
     rbbb = ""
     if m_out and e_out:
         rbbb = (f" Without PTB-XL, the MIMIC-IV-ECG-only encoder flags {pct(m_out)} of its right bundle branch "
-                f"block records; the registered model, whose encoder saw PTB-XL unlabeled, {pct(e_out)}.")
+                f"block records; SwissBeatsNet, whose encoder saw PTB-XL unlabeled, {pct(e_out)}.")
     caption = (
         "Leaving one corpus out. Heads trained with (open) or without (filled) the named corpus. (a) TPR@5% "
         "(true-positive rate among the 5% highest-scored records) in frames emulating each hidden cohort. "
@@ -54,7 +54,7 @@ def build(out_dir: Path) -> list[Path]:
         + rbbb)
     drawn = "; ".join(f"{k}: {v[0]:.4f} [{v[1]:.4f}, {v[2]:.4f}]" for k, v in sorted({**lv, **flags}.items()))
     paths.append(fs.write_caption(NAME, caption, sources=GF.SOURCES, out_dir=out_dir, notes=(
-        "The MIMIC-IV-ECG-only encoder never saw any Challenge corpus; the registered model's fold encoders saw the "
+        "The MIMIC-IV-ECG-only encoder never saw any Challenge corpus; SwissBeatsNet's fold encoders saw the "
         "pool records of all three without labels. Phenotype in (c): six conduction and rhythm labels from PTB-XL's "
         f"SCP statements. Values drawn (encoder, frame or stratum, setting: mean [interval]): {drawn}.")))
     return paths

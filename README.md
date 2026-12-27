@@ -10,7 +10,8 @@ generated, the method records of the competing Challenge entries, and the regist
 ![Study design](docs/assets/study_design.png)
 
 *Study design: three released training corpora (MIMIC-IV-ECG for pretraining only), patient-disjoint internal
-evaluation, and two registered models scored once by the organizers on the three hidden test cohorts.*
+evaluation, and SwissBeatsNet (retrained) and an age-and-sex model, each evaluated once by the organizers on the
+three hidden test cohorts.*
 
 ![Detection by ECG phenotype](docs/assets/phenotype.png)
 
@@ -23,8 +24,8 @@ lowest for those with a near-normal ECG (panels a, b); the negatives scored high
 | Reference | Content |
 |---|---|
 | `main` | The analysis code of the paper (this README). |
-| tag `entry-F32` (commit `8981769`) | Focus-issue entry F32, the registered ECG model, exactly as scored by the organizers, with its weights. |
-| tag `entry-F33`, branch `age-sex-baseline` (commit `51309f7`) | Focus-issue entry F33, the registered age-and-sex baseline, exactly as scored. |
+| tag `entry-F32` (commit `8981769`) | Focus-issue entry F32, SwissBeatsNet (retrained), exactly as scored by the organizers, with its weights. |
+| tag `entry-F33`, branch `age-sex-baseline` (commit `51309f7`) | Focus-issue entry F33, the age-and-sex model, exactly as scored. |
 
 ## Registrations
 

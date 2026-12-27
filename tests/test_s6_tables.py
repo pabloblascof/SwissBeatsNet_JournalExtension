@@ -399,6 +399,7 @@ def test_registered_without_s6_rows_has_no_block_and_a_note(tmp_path):
     build.build_all(rows, tmp_path / "t", tmp_path / "f", only=["subgroups", "utility"])
     util = (tmp_path / "t" / "utility.tex").read_text()
     sub = (tmp_path / "t" / "subgroups.tex").read_text()
-    assert build.REGISTERED_LABEL not in next(ln for ln in util.splitlines() if ln.startswith("Frame / quantity"))
+    header = next(ln for ln in util.splitlines() if ln.startswith("Frame / quantity"))
+    assert f"& {build.REGISTERED_LABEL} &" not in header and not header.rstrip(" \\").endswith(f"& {build.REGISTERED_LABEL}")
     assert f"\\textit{{{build.REGISTERED_LABEL}}}" not in sub
     assert any("no block here" in ln for ln in util.splitlines() if ln.startswith("%% "))

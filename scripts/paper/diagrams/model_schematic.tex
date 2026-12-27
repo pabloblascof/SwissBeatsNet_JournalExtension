@@ -26,15 +26,15 @@
    \textit{no labels used}};
 \node[sbn stage, rowbox, text width=3.4cm] (s1) at (3.19,\rt)
   {\textbf{Stage 1}\\
-   random initialisation\\
+   random initialization\\
    \sbnn{cfg-m-epochs} epochs (\sbnn{cfg-m-warmup} warm-up)\\
    β ramped 0 → 1 (sigmoid)\\
-   \sbnn{cfg-m-val} of subjects held out\\
+   \sbnn{cfg-m-val} of subjects left out\\
    for validation};
 \node[sbn stage, rowbox, text width=3.4cm] (s2) at (7.24,\rt)
   {\textbf{Stage 2}\\
    from the stage-1 weights,\\
-   fresh optimiser\\
+   fresh optimizer\\
    \sbnn{cfg-f-epochs} epochs (\sbnn{cfg-f-warmup} warm-up)\\
    β\,=\,\sbnn{cfg-f-beta} (constant)};
 \node[sbn box, rowbox, anchor=north east, text width=3.07cm] (pool) at (15,\rt)
@@ -51,7 +51,7 @@
 \sbndiffbadgetop[0.5]{s2}
 
 \node[sbn emph, anchor=north west, minimum width=7.76cm, text width=7.5cm] (enc) at (7.24,-3.32)
-  {\textbf{Registered encoder}: the stage-2 weights (all-data fit), frozen; used in (b)};
+  {\textbf{SwissBeatsNet encoder}: the stage-2 weights (all-data fit), frozen; used in (b)};
 \draw[sbn arrow] (s2.south) -- (s2.south |- enc.north);
 \node[sbn note, anchor=north west, text width=6.85cm] at (0,-3.27)
   {Both stages: AdamW, global batch \sbnn{cfg-f-batch}, peak learning rate \sbnn{cfg-f-lr}, weight decay
@@ -140,7 +140,7 @@
 % (b) inference
 % =========================================================================
 \node[sbn panel] at (0,-10.63) {(b)};
-\node[sbn title] at (0.62,-10.63) {Inference with the registered model: one score per record};
+\node[sbn title] at (0.62,-10.63) {Inference with SwissBeatsNet: one score per record};
 
 \def\bt{-10.9}\def\bh{2.3}\def\bm{-12.05}
 \tikzset{inf/.style={sbn box, anchor=north west, align=left, minimum height=\bh cm}}
@@ -153,7 +153,7 @@
   {\textbf{Preprocessing}\\ resample to \sbnn{pre-sr}\,Hz; neurokit cleaning; per-lead \textit{z}-score; first
    \sbnn{pre-sec}\,s (\sbnn{pre-len} samples), zero-padded if shorter};
 \node[inf, sbn emph, anchor=north east, text width=3.1cm] (fenc) at (15,\bt)
-  {\textbf{Registered encoder}\\ frozen, no masking, one lead at a time; reads each lead's CLS token
+  {\textbf{SwissBeatsNet encoder}\\ frozen, no masking, one lead at a time; reads each lead's CLS token
    (\textit{d}\,=\,\sbnn{arch-dim})};
 \draw[sbn arrow] (in.east |- 0,\bm) -- (guard.west |- 0,\bm);
 \draw[sbn arrow] (guard.east |- 0,\bm) -- (prep.west |- 0,\bm);
@@ -184,7 +184,8 @@
 \draw[sbn hair] (0,-15.86) -- (15,-15.86);
 \node[anchor=north west, inner sep=0pt] at (0,-16.0) {\sbndiff};
 \node[sbn note, anchor=north west, text width=13.75cm] at (1.22,-15.98)
-  {differs from the CinC entry 2813, whose encoder has the same architecture, objective and head recipe but an
-   unresolved pretraining corpus; 2813 also used per-exam labels and output the raw logit.};
+  {differs from the original SwissBeatsNet (entry 2813), whose encoder has the same architecture, objective and head
+   recipe but was pretrained on the three training corpora pooled; it also used per-exam labels and output the raw
+   logit.};
 \end{tikzpicture}
 \end{document}

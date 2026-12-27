@@ -56,10 +56,10 @@ ACQ = (
     ("acq.auroc.fs.pool", "Sampling rate"),
     ("acq.auroc.format.pool", "Format"),
     ("acq.auroc.source.pool", "Source"),
-    ("acq.auroc.source_format.pool", "Source × format"),
+    ("acq.auroc.source_format.pool", "Source and format"),
     (None, "CODE-15%, SaMi-Trop"),
     ("acq.auroc.format.brazil", "Format"),
-    ("acq.auroc.source_format.brazil", "Source × format"),
+    ("acq.auroc.source_format.brazil", "Source and format"),
     (None, "CODE-15% only"),
     ("acq.auroc.format.code", "Format"),
 )
@@ -122,7 +122,7 @@ def panel_c2st(ax, R: C.ShiftRows, used: set[str], *, labels: bool = True) -> No
             j += 1
     ax.set_xlim(0.45, 1.03)
     ax.set_xticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
-    ax.set_xlabel("Two-sample test AUROC (0.5: indistinguishable)")
+    ax.set_xlabel("Two-sample test AUROC")
     fs.reference_line(ax, 0.5, orientation="v")
 
 
@@ -178,7 +178,6 @@ def panel_acquisition(ax, R: C.ShiftRows, used: set[str]) -> None:
     ax.set_xticks([0.5, 0.6, 0.7, 0.8])
     ax.set_xlabel("Label AUROC,\nacquisition-only score")
     fs.reference_line(ax, 0.5, orientation="v")
-    chance_label(ax, top=True)
     fs.grid(ax, "x")
 
 
@@ -222,7 +221,6 @@ def panel_notch(ax, R: C.ShiftRows, used: set[str]) -> None:
     ax.set_xlim(0.35, 1.02)
     ax.set_xlabel("AUROC of the Chagas logit, 10.2 s records")
     fs.reference_line(ax, 0.5, orientation="v")
-    chance_label(ax)
     fs.grid(ax, "x")
 
 
@@ -289,7 +287,7 @@ def build(out_dir: Path) -> list[Path]:
     top.legend(handles=[Line2D([], [], label=fs.internal_style(k).label, **fs.model_style(k).marker_kw(3.8))
                         for k, _ in ENCODERS], loc="outside upper center", ncol=3)
     emb = np.load(C.OUT_REPO / "embedding.npz", allow_pickle=False)
-    panel_pca(ax_b, emb, "e1_xy", "First principal component,\nfrozen features of the registered model")
+    panel_pca(ax_b, emb, "e1_xy", "First principal component,\nfrozen features of SwissBeatsNet")
     panel_pca(ax_c, emb, "raw_xy", "First principal component,\nraw-signal summaries")
     bottom.legend(handles=pca_handles(), loc="outside lower center", ncol=4)
     fs.panel_label(ax_a, "a", x=0.0)

@@ -218,7 +218,7 @@ def test_mathtext_scripts_and_log_exponents_count_at_their_rendered_size(tmp_pat
 def test_internal_panels_name_the_refitted_anchor_the_cinc_encoder():
     """Figure review X1: 'CinC entry 2813' is the published entry; on internal panels it is the CinC encoder."""
     st, internal = fs.model_style("anchor"), fs.internal_style("anchor")
-    assert internal.label == "CinC encoder" and st.label == "CinC entry 2813"
+    assert internal.label == st.label == "SwissBeatsNet (original)"
     assert (internal.colour, internal.marker, internal.linestyle, internal.hatch) == (
         st.colour, st.marker, st.linestyle, st.hatch)
     assert fs.internal_style("e1") == fs.model_style("e1")
@@ -258,8 +258,8 @@ def test_display_labels_carry_no_internal_names():
     """Author decision 2026-11-13: no E1, arm C/M, anchor or abbreviations in figure text."""
     import re
     labels = {k: st.label for k, st in fs.MODEL_STYLES.items()}
-    assert labels["e1"] == "Registered model" and labels["anchor"] == "CinC entry 2813"
-    assert labels["arm_c"] == "In-domain pretraining" and labels["arm_m"] == "MIMIC-IV-ECG only"
+    assert labels["e1"] == "SwissBeatsNet" and labels["anchor"] == "SwissBeatsNet (original)"
+    assert labels["arm_c"] == "SwissBeatsNet (in-domain only)" and labels["arm_m"] == "SwissBeatsNet (MIMIC-IV-ECG only)"
     for lab in labels.values():
         assert not re.search(r"\bE1\b|\b[Aa]rm\b|[Aa]nchor|good_disco", lab), lab
     assert fs.MODEL_STYLES["anchor"].marker == "s" and fs.MODEL_STYLES["arm_m"].marker == "D"

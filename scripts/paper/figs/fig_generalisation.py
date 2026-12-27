@@ -9,7 +9,7 @@ Panel functions:
   the training data (in-domain) or held out (main (b)).
 * :func:`panel_variance` -- within-corpus variance of the registered model beside the shift from holding the frame's
   corpus out (supp (a)).
-* :func:`panel_curve` -- learning curves at a fixed number of optimisation steps (supp (b), (c)).
+* :func:`panel_curve` -- learning curves at a fixed number of optimization steps (supp (b), (c)).
 * :func:`panel_controls` -- training length and label permutation, minus the registered model (supp (d)).
 
 Numbers: registry rows of tasks S9.lodo and S9.overfit (D-097) through ``scripts/paper/generalisation.py``; levels
@@ -121,7 +121,7 @@ def panel_loco(ax, d: GEN.Data, frames=LOCO_TPR) -> dict[tuple[str, str, str], t
         y_br = 0.97
     for held, i0, i1 in groups:
         sep = " " if i1 > i0 else "\n"
-        _bracket(ax, i0 - 0.42, i1 + 0.42, y_br, f"{names[held]}{sep}held out")
+        _bracket(ax, i0 - 0.42, i1 + 0.42, y_br, f"{names[held]}{sep}left out")
     fs.grid(ax, "y")
     return drawn
 
@@ -169,7 +169,7 @@ def lodo_handles() -> list:
                                                                                                  "color")})
           for e in ("M", "E1")]
     hs += [Line2D([], [], label="trained on all three corpora", **ink.marker_kw(4.4, filled=False)),
-           Line2D([], [], label="corpus held out", **ink.marker_kw(4.4))]
+           Line2D([], [], label="corpus left out", **ink.marker_kw(4.4))]
     return hs
 
 
@@ -199,7 +199,7 @@ def panel_variance(ax, d: GEN.Data) -> None:
             c = d.paired((f"lodo_{held}_{enc}", es, metric), (f"in_{enc}", es, metric))
             xs.append(np.nan if not c else abs(c["mean"]))
         name = st.label if any(c.isupper() for c in st.label.split(" ")[0][1:]) else st.label.lower()
-        ax.plot(xs, y0 - 0.14 - 0.12 * j, label=f"|difference|, corpus held out ({name})",
+        ax.plot(xs, y0 - 0.14 - 0.12 * j, label=f"|difference|, corpus left out ({name})",
                 **st.marker_kw(4.4, filled=False))
     ax.set_xscale("log")
     ax.xaxis.set_major_formatter(fs.plain_log_formatter())  # no 10^k exponents below 8 pt (figure review X4)
@@ -257,7 +257,7 @@ def panel_controls(ax, d: GEN.Data) -> None:
     ax.axvline(0, color=fs.INK_2, linewidth=0.6)
     ax.set_yticks(y0, [r[1] for r in rows])
     ax.tick_params(axis="y", length=0)
-    ax.set_xlabel("Difference from the registered model")
+    ax.set_xlabel("Difference from SwissBeatsNet")
     fs.grid(ax, axis="x")
 
 
@@ -282,14 +282,14 @@ def build(out_dir: Path) -> list[Path]:
     fs.panel_label_left(ax_c, "c")  # at its tick labels' edge, level with (b) (figure review X8)
     paths = fs.savefig(fig, NAME, out_dir)
     caption = (
-        "Within-corpus variance and overfitting of the registered model. (a) Standard deviation of the five "
+        "Within-corpus variance and overfitting of SwissBeatsNet. (a) Standard deviation of the five "
         "reporting-fold means, standard deviation between head seeds within a fold, and the mean record-bootstrap "
         "standard error of one run, beside the absolute shift from holding the frame's corpus out. (b), (c) Learning "
-        "curves at a fixed number of optimisation steps (epochs = 1/fraction): reporting fold (solid) and in-sample "
+        "curves at a fixed number of optimization steps (epochs = 1/fraction): reporting fold (solid) and in-sample "
         "on a training subsample matched to the reporting fold (dashed; the in-sample composite is undefined for "
         "some runs below 10% of the training patients and is not drawn there); bands: "
-        f"{fs.INTERVALS['fold_t']}. (d) Longer training and label permutation, reporting fold, minus the registered "
-        f"model; whiskers: {fs.INTERVALS['fold_t']} of differences paired by fold and head seed. TPR@5%: true-"
+        f"{fs.INTERVALS['fold_t']}. (d) Longer training and label permutation, reporting fold, minus "
+        f"SwissBeatsNet; whiskers: {fs.INTERVALS['fold_t']} of differences paired by fold and head seed. TPR@5%: true-"
         "positive rate among the 5% highest-scored records; AUROC: area under the receiver operating characteristic "
         "curve.")
     paths.append(fs.write_caption(NAME, caption, sources=SOURCES, out_dir=out_dir))

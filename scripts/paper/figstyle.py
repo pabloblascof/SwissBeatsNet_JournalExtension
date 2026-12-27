@@ -195,10 +195,10 @@ class Style:
 # --- models ------------------------------------------------------------------
 #: Display labels are the author's names (2026-11-13): no internal labels in any figure text.
 MODEL_STYLES: dict[str, Style] = {
-    "e1": Style("e1", "Registered model", "#2a78d6", "o", "-", ""),
-    "anchor": Style("anchor", "CinC entry 2813", "#eb6834", "s", "--", "////"),
-    "arm_c": Style("arm_c", "In-domain pretraining", "#0d6f5c", "^", "-.", "\\\\\\\\"),
-    "arm_m": Style("arm_m", "MIMIC-IV-ECG only", "#4a3aa7", "D", ":", "xxxx"),
+    "e1": Style("e1", "SwissBeatsNet", "#2a78d6", "o", "-", ""),
+    "anchor": Style("anchor", "SwissBeatsNet (original)", "#eb6834", "s", "--", "////"),
+    "arm_c": Style("arm_c", "SwissBeatsNet (in-domain only)", "#0d6f5c", "^", "-.", "\\\\\\\\"),
+    "arm_m": Style("arm_m", "SwissBeatsNet (MIMIC-IV-ECG only)", "#4a3aa7", "D", ":", "xxxx"),
     "baseline": Style("baseline", "Baseline", MUTED, "v", (0, (5, 1.5)), "...."),
     "context": Style("context", "Other configurations", BASELINE_RULE, "o", "-", "", INK_2),
 }
@@ -208,7 +208,7 @@ MODEL_ORDER = ("e1", "anchor", "arm_c", "arm_m", "baseline", "context")
 #: the submitted object: there the anchor is 2813's encoder with heads refitted on the reporting folds, which the
 #: paper calls "the CinC encoder". "CinC entry 2813" (the default label) is reserved for the published held-out
 #: scores of the submitted entry (figure review X1, 2026-11-13).
-INTERNAL_LABELS = {"anchor": "CinC encoder"}
+INTERNAL_LABELS = {"anchor": "SwissBeatsNet (original)"}  # names of the 2026-12-26 revision
 
 
 def internal_style(name: str) -> "Style":

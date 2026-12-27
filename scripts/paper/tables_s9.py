@@ -245,7 +245,7 @@ def build_published(rows: list[dict], out: Path) -> int:
         return f"{label} & " + " & ".join(cells) + r" \\"
 
     win, best = winner(ents), best_on(ents)
-    body.append(entry_row("SwissBeatsNet (entry 2813, CinC)", OUR_MODEL if OUR_MODEL in ents else None))
+    body.append(entry_row("SwissBeatsNet (original)", OUR_MODEL if OUR_MODEL in ents else None))
     body.append(entry_row(f"Winner ({tex(ents[win]['team'])})" if win else "Winner", win))
     body.append(entry_row(f"Best ELSA-Brasil TPR@5\\% ({tex(ents[best]['team'])}, rank {ents[best]['rank']})"
                           if best else "Best ELSA-Brasil TPR@5\\%", best))
@@ -278,7 +278,7 @@ def build_published(rows: list[dict], out: Path) -> int:
 #: ingested (scripts/paper/ingest_heldout.py, run heldout_F32, D-103); the demographics-only run of
 #: registration-v3 is ingested under ``registered_demographics_v3`` (D-104 item 4) once the organisers reply.
 #: Row names are plain model names (author request 2026-12-17); entry IDs live in the caption and the text.
-HELDOUT_RUNS = (("SwissBeatsNet (ours)", "registered_model_v2c", "S7.5"),
+HELDOUT_RUNS = (("SwissBeatsNet (retrained)", "registered_model_v2c", "S7.5"),
                 ("Logistic regression (age, sex)", "registered_demographics_v3", "S7.5b"))
 
 
@@ -315,7 +315,7 @@ def build_heldout(rows: list[dict], out: Path) -> int:
     win, best = winner(ents), best_on(ents)
     body = [r"\multicolumn{8}{l}{\textit{2025 Challenge, ranked field (published)}} \\",
             # plain names; ranks are given in the caption (author request 2026-12-17)
-            entry_row("SwissBeatsNet (ours)", OUR_MODEL if OUR_MODEL in ents else None),
+            entry_row("SwissBeatsNet (original)", OUR_MODEL if OUR_MODEL in ents else None),
             entry_row(tex(ents[win]["team"]) if win else "Winner", win),
             entry_row(tex(ents[best]["team"]) if best else "Best on ELSA-Brasil", best)]
     med = [f3ci(competitor_stat(reg, "median", "mean_score", None), "S9.competitors")]
@@ -324,7 +324,7 @@ def build_heldout(rows: list[dict], out: Path) -> int:
         med.append(f3ci(competitor_stat(reg, "median", "auroc", key), "S9.competitors"))
     body.append(f"Median of ranked entries & " + " & ".join(med) + r" \\")
     body.append(r"\midrule")
-    body.append(r"\multicolumn{8}{l}{\textit{This study: registered single runs (focus-issue phase, unranked)}} \\")
+    body.append(r"\multicolumn{8}{l}{\textit{This study: single evaluations (unranked)}} \\")
     for label, model, tag in HELDOUT_RUNS:
         body.append(f"{label} & " + " & ".join(_heldout_cells(reg, model, tag)) + r" \\")
     header = [r" & & \multicolumn{2}{c}{REDS-II} & \multicolumn{2}{c}{SaMi-Trop 3} & "
@@ -502,6 +502,16 @@ def build_cohorts(rows: list[dict], out: Path, facts: dict[str, tuple[str, str]]
                 + r" & \\")
     body.append("Negatives replicated & "
                 + " & ".join(HIDDEN_REPLICATED[p] for _, p, _ in HIDDEN_COHORTS) + r" & \\")
+    # 2026-12-26 revision: a dash meant two different things. N.R.: not reported for that corpus (SaMi-Trop has
+    # no conduction labels); N.A.: not applicable (no pooled label or rate; the "All" column of the hidden block).
+    hidden_at = next(k for k, ln in enumerate(body) if ln.startswith(r"\textit{Hidden test cohorts}"))
+    for k, ln in enumerate(body):
+        if k > hidden_at and ln.endswith(r" & \\"):
+            body[k] = ln[: -len(r" \\")] + r" N.A. \\"
+        elif k < hidden_at and ln.startswith(("RBBB", "None of the six labels")):
+            body[k] = ln.replace(" & -- & ", " & N.R. & ")
+        elif k < hidden_at and ln.startswith(("Chagas label", "Sampling rate as released")):
+            body[k] = re.sub(r"& -- \\\\$", r"& N.A. \\\\", ln)
     header = r"\textit{Training corpora} & " + " & ".join(lab for _, lab in CORPORA)
     source = (_COHORT_SOURCE + " Age: median and quartiles of the same rows. Sampling rate: S9.diagrams:fs_median_<tag> "
               "(median header rate; scripts/paper/figs/_diagram_numbers.py). Hidden cohorts: the organisers' "
@@ -798,11 +808,12 @@ def build_final(rows: list[dict], out: Path) -> int:
                  _diff_cell(da if da.get("n_folds") else None), _folds_cell(da if da.get("n_folds") else None),
                  _diff_cell(dg if dg.get("n_folds") else None), _folds_cell(dg if dg.get("n_folds") else None)]
         body.append(f"{label}, no 120\\,Hz line & " + " & ".join(cells) + r" \\")
-    header = [r" & \multicolumn{3}{c}{Level} & \multicolumn{2}{c}{E1 $-$ arm C} & "
-              r"\multicolumn{2}{c}{E1 $-$ CinC encoder}",
+    # 2026-12-26 names; the long ones on two lines so the table keeps a readable scale
+    header = [r" & \multicolumn{3}{c}{Level} & \multicolumn{2}{c}{\shortstack{SwissBeatsNet $-$\\SwissBeatsNet (in-domain only)}} & "
+              r"\multicolumn{2}{c}{\shortstack{SwissBeatsNet $-$\\SwissBeatsNet (original)}}",
               r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}"
-              r"Frame & E1 & Arm C & CinC enc. & $\Delta$ [95\% CI] & Folds $>0$ & $\Delta$ [95\% CI] & "
-              r"Folds $>0$"]
+              r"Frame & SwissBeatsNet & \shortstack{SwissBeatsNet\\(in-domain only)} & \shortstack{SwissBeatsNet\\(original)} & "
+              r"$\Delta$ [95\% CI] & Folds $>0$ & $\Delta$ [95\% CI] & Folds $>0$"]
     source = ("results/registry.jsonl, reporting folds 0-4 x head seeds 0-2: rows of the head runs "
               "own_outer_own_mc_mse_per_lead_b1_f<k>_s0_f<k>_s<h> (E1), own_outer_own_cpilot_mse_per_lead_b1_f<k>_"
               "s0_f<k>_s<h> (arm C) and anchor_rebaseline_f<k>_s<h> (good_disco), computed by importing "
@@ -853,7 +864,7 @@ def build_entries(rows: list[dict], out: Path, entries_path: Path = ENTRIES_JSON
                  _yesno(m.get("demographics_input")), label_txt, "--" if ens is None else str(ens),
                  *[f3(p["scores"].get((es, "tpr_at_5")), "external row") for es, _, _ in COHORTS],
                  f3(p["scores"].get(("ranked_test_score", "tpr_at_5")), "external row")]
-        team = cells[1] + (" (ours)" if e.get("submission_id") == 2813 else "")
+        team = cells[1] + (" (original)" if e.get("submission_id") == 2813 else "")
         cells[1] = team
         body.append(" & ".join(cells) + r" \\")
     header = [r" & & & & & & & & \multicolumn{3}{c}{TPR@5\%} & ",

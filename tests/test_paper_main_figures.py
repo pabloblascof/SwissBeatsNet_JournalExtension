@@ -143,7 +143,7 @@ def test_held_out_panels_ring_the_registered_marker_and_name_the_published_entry
     from scripts.paper.figs import fig_field as F
     from scripts.paper.figs import fig_subgroups as SG
     labels = {h.get_label(): h for h in F.legend_handles()}
-    reg = next(h for lab, h in labels.items() if lab.startswith("Registered model"))
-    assert reg.get_markeredgecolor() == fs.INK and "F32" in reg.get_label()
-    assert any(lab.startswith("CinC entry 2813") for lab in labels)
-    assert [h.get_label() for h in SG.model_handles()] == ["Registered model", "CinC encoder", "In-domain pretraining"]
+    reg = next(h for lab, h in labels.items() if lab.startswith("SwissBeatsNet (retrained)"))
+    assert reg.get_markeredgecolor() == fs.INK and reg.get_label() == "SwissBeatsNet (retrained)"
+    assert "SwissBeatsNet (original)" in labels
+    assert [h.get_label() for h in SG.model_handles()] == ["SwissBeatsNet", "SwissBeatsNet (original)", "SwissBeatsNet (in-domain only)"]

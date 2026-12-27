@@ -174,7 +174,7 @@ PARTIAL_MARK = r"$^{\dagger}$"
 #: plain-text form used in figure legends). D-067: the anchor is the CinC
 #: entry (2813, frozen ``good_disco``, re-baselined head recipe), kept as the
 #: reference beside the journal model.
-ANCHOR_LABEL = "CinC encoder (entry 2813)"
+ANCHOR_LABEL = "SwissBeatsNet (original)"
 #: Label of arm C's row (D-067, relabelled after D-092): the provenance-clean in-domain recipe, its five
 #: fold-specific encoders pooled (:func:`journal_configurations`); a comparison row since D-092.
 JOURNAL_LABEL = ARM_C_NAME
@@ -992,8 +992,8 @@ PHENOTYPE_MAIN_DEFINITION = ("P2", "six-label")
 PHENOTYPE_MAIN_ROWS: dict[str, str] = {
     # plain model names (author request 2026-12-17): the paper's three defined names, then conventional names
     REGISTERED_LABEL: "SwissBeatsNet",
-    ANCHOR_LABEL: "CinC encoder",
-    JOURNAL_LABEL: "In-domain pretraining",
+    ANCHOR_LABEL: "SwissBeatsNet (original)",
+    JOURNAL_LABEL: "SwissBeatsNet (in-domain only)",
     BASELINE_MODELS["baseline_resnet1d"]: "ResNet-1D",
     BASELINE_MODELS["baseline_jidling_ref"]: "Jidling et al.",
     FOUNDATION_MODELS["stmem_offshelf"]: "ST-MEM",
@@ -1775,6 +1775,9 @@ def prepare(rows: list[dict]) -> tuple[Ready, int, int]:
     return ready, aside, dropped
 
 
+from scripts.paper.relabel import relabel_file  # noqa: E402  (display names, 2026-12-26 revision)
+
+
 def build_all(
     rows: list[dict],
     table_dir: Path,
@@ -1809,6 +1812,7 @@ def build_all(
         _CURRENT_TABLE[0] = name
         before = len(NOT_MEASURED_CELLS)
         blocked = fn(ready, out)
+        relabel_file(out)
         report[name] = Built("table", blocked=blocked, not_measured=len(NOT_MEASURED_CELLS) - before)
         print(f"wrote {out} ({report[name].blocked} blocked cell(s), {report[name].not_measured} '--' cell(s))")
     _CURRENT_TABLE[0] = ""
@@ -1821,6 +1825,7 @@ def build_all(
             table_dir.mkdir(parents=True, exist_ok=True)
             out = table_dir / f"{name}.tex"
             blocked = targets[name](rows, out)
+            relabel_file(out)
             report[name] = Built("table", blocked=blocked)
             what = "macro(s)" if name == "macros" else "cell(s)"
             print(f"wrote {out} ({blocked} blocked {what})")

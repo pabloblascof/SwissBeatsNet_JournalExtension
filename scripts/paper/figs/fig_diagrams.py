@@ -101,7 +101,7 @@ DIAGRAMS: tuple[Diagram, ...] = (
         "objective: a ViT-Base masked autoencoder encodes each of the 12 leads separately with shared weights "
         "(45 patches of 0.2 s per lead, 90% masked), a 4-block decoder reconstructs the masked patches "
         "(reconstruction term), and an alignment term pulls the 12 per-lead embeddings together; the loss is "
-        "reconstruction plus beta times alignment. Stage 1 trains from random initialisation on MIMIC-IV-ECG only; stage 2 continues "
+        "reconstruction plus beta times alignment. Stage 1 trains from random initialization on MIMIC-IV-ECG only; stage 2 continues "
         "on every training record of CODE-15%, SaMi-Trop and PTB-XL, without labels. (b) Inference: the input "
         "guard makes non-standard records scoreable, the preprocessing is the CinC entry's, the frozen encoder "
         "reads each lead's CLS (left SEP) token, 12 per-lead MLP heads give 12 logits, and their mean is the "
@@ -161,7 +161,7 @@ DIAGRAMS: tuple[Diagram, ...] = (
         "other four outer folds form the training pool; inner fold 3 of that pool is held out of the fold's "
         "encoder pretraining and is the selection set. (b) Which data each stage reads: selection never reads a "
         "reporting fold, and reporting folds were read only after each pre-declared decision. (c) From "
-        "pre-declared rules to the single containerised run on the hidden cohorts.",
+        "pre-declared rules to the single containerized run on the hidden cohorts.",
         ("configs/splits/frozen_splits.json (immutable; D-016, D-018); src/data/splits.py",
          "src/run.py (plan_rows, inner_eval_fold, assert_no_leakage); src/objectives/pretrain_full.py "
          "(plan_signal_cache_rows: val_inner_fold 3)",

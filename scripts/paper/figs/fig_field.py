@@ -120,9 +120,7 @@ def _scatter(ax, pub, ours: dict, f32: dict, ch: dict) -> list[str]:
         x, y = vals.get(("REDS-II", "tpr_at_5")), vals.get(("ELSA-Brasil", "tpr_at_5"))
         if x is None or y is None:
             continue
-        ax.plot(x, y, zorder=5, **kw)
-        ax.annotate(txt, (x, y), xytext=off, textcoords="offset points", ha="right", va="center",
-                    fontsize=fs.FONT_SIZES["small"], color=fs.INK)
+        ax.plot(x, y, zorder=5, **kw)  # no entry tags beside the markers (2026-12-26 revision)
     ax.set_xlabel("REDS-II TPR@5%")
     ax.set_ylabel("ELSA-Brasil TPR@5%")
     ax.set_xlim(0.0, 0.5)
@@ -143,8 +141,8 @@ def legend_handles() -> list:
         # bar = median, thin line = its interval (the glyph drawn in (a) and (b))
         Line2D([], [], color=fs.INK, linewidth=0.7, marker="|", markersize=6, markeredgewidth=1.1,
                label="Ranked median, 95% interval"),
-        Line2D([], [], label=f"{anchor.label} (ranked)", **anchor.marker_kw(4.6)),
-        Line2D([], [], label=f"{reg.label} (F32, unranked)", **fs.highlight_kw(5.4)),
+        Line2D([], [], label="SwissBeatsNet (original)", **anchor.marker_kw(4.6)),
+        Line2D([], [], label="SwissBeatsNet (retrained)", **fs.highlight_kw(5.4)),
         Line2D([], [], color=fs.INK, linewidth=0.6, linestyle=(0, (1, 1.5)), label="Ranked medians in (c)"),
         Line2D([], [], color=fs.BASELINE_RULE, linewidth=0.6, linestyle=(0, (3, 2)), label="Random ranking"),
     ]
@@ -183,8 +181,8 @@ def build(out_dir: Path | None = None) -> list[Path]:
         "The 2025 Challenge field. (a) TPR@5% (true-positive rate among "
         "the 5% highest-scored records) and (b) area under the receiver operating characteristic curve of every "
         f"entry with test scores ({n_scored}; filled: the {n_ranked} ranked entries). Bar: median of the ranked "
-        f"entries; whisker: its {fs.INTERVALS['entry_bootstrap']}. Square: CinC entry 2813; ringed circle: the "
-        "registered model's single organizer-scored run (focus-issue entry F32, unranked). (c) TPR@5% on "
+        f"entries; whisker: its {fs.INTERVALS['entry_bootstrap']}. Square: SwissBeatsNet (original); ringed "
+        "circle: SwissBeatsNet (retrained), its single held-out evaluation (unranked). (c) TPR@5% on "
         "REDS-II and ELSA-Brasil; dotted: ranked medians; grey dashed: random ranking; dark dashed: its one-sided "
         "p = 0.05 limit on ELSA-Brasil.")
     sources = [

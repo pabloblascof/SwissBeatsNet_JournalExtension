@@ -26,7 +26,7 @@ from scripts.paper.figs import _heldout as H
 from src.compass import duration as DUR
 
 NAME = "fig_design"
-W, HGT = 15.0, 7.9  # cm; the axes are drawn in cm
+W, HGT = 15.0, 8.3  # cm; the axes are drawn in cm
 LINE = 0.38  # cm between text lines at 8.5 pt
 HEAD = 9.0  # pt: column headings (bold), above the 8.5 pt box text
 BODY = 8.5  # pt: box text
@@ -47,7 +47,7 @@ HIDDEN = (
     ("SaMi-Trop 3", "serology, replicated negatives"),
     ("ELSA-Brasil", "serology, native prevalence"),
 )
-ANALYSES = ("Phenotype\nstrata", "Acquisition\naudit", "Leave one\ncorpus out", "Controlled\ninterventions")
+ANALYSES = ("Phenotype\nstrata", "Acquisition\naudit", "Leave one\ncorpus out", "Model\nvariations")
 
 
 def _box(ax, x, y_top, w, h, *, dashed: bool = False, lw: float = 0.6, fc: str = fs.SURFACE, ec: str = fs.INK_2):
@@ -124,7 +124,7 @@ def build(out_dir: Path) -> list[Path]:
     _text(ax, xc, head_y, "Internal evaluation", weight="bold", size=HEAD)
     a_top, a_h = first_top, 3 * LINE + 0.2
     _box(ax, xc, a_top, wc, a_h)
-    _text(ax, xc + 0.12, a_top - 0.1, "Nested cross-validation", weight="bold")
+    _text(ax, xc + 0.12, a_top - 0.1, "Cross-validation", weight="bold")
     _text(ax, xc + 0.12, a_top - 0.1 - LINE, f"{DN.N_OUTER} patient-disjoint reporting folds;", color=fs.INK_2)
     _text(ax, xc + 0.12, a_top - 0.1 - 2 * LINE, "selection on inner folds only", color=fs.INK_2)
     b_top, b_h = a_top - a_h - 0.4, 4 * LINE + 0.2
@@ -144,11 +144,12 @@ def build(out_dir: Path) -> list[Path]:
         _text(ax, bx + 0.12, by - 0.1, lab, weight="bold")
     r_top = g_top - 2 * gh - gap - 0.4
     _arrow(ax, (xc + wc / 2, g_top - 2 * gh - gap), (xc + wc / 2, r_top))
-    r_h = 2 * LINE + 0.2
+    r_h = 3 * LINE + 0.2
     _box(ax, xc, r_top, wc, r_h, lw=1.1, ec=fs.INK)
     ax.plot([xc + 0.24], [r_top - 0.27], zorder=3, **fs.highlight_kw(5.4))
-    _text(ax, xc + 0.48, r_top - 0.1, "One registered model", weight="bold")
-    _text(ax, xc + 0.48, r_top - 0.1 - LINE, "fixed before the held-out run", color=fs.INK_2)
+    _text(ax, xc + 0.48, r_top - 0.1, "SwissBeatsNet", weight="bold")
+    _text(ax, xc + 0.48, r_top - 0.1 - LINE, "fixed before the held-out", color=fs.INK_2)
+    _text(ax, xc + 0.48, r_top - 0.1 - 2 * LINE, "evaluation", color=fs.INK_2)
 
     # corpora -> cross-validation (straight), MIMIC-IV-ECG -> cross-validation (elbow)
     a_mid = a_top - a_h / 2
@@ -170,15 +171,15 @@ def build(out_dir: Path) -> list[Path]:
     y_sep = y - 2 * LINE - 0.3
     ax.plot([xr + 0.1, xr + wr - 0.1], [y_sep, y_sep], color=fs.GRID, linewidth=0.6, zorder=2)
     y_head = y_sep - 0.14
-    _text(ax, xr + 0.12, y_head, "Single organizer-scored runs", weight="bold")
+    _text(ax, xr + 0.12, y_head, "Single held-out evaluations", weight="bold")
     y_f32 = y_head - LINE - 0.1
     f32_mid = y_f32 - 0.16
     ax.plot([xr + 0.26], [f32_mid], zorder=3, **fs.highlight_kw(5.4))
-    _text(ax, xr + 0.5, y_f32, "registered model")
-    second = ("second registered run\n(age and sex only): " + ("scored" if demo else "result pending"))
+    _text(ax, xr + 0.5, y_f32, "SwissBeatsNet (retrained)")
+    second = "age-and-sex model" + ("" if demo else " (result pending)")
     y_second = y_f32 - LINE - 0.1
     _text(ax, xr + 0.5, y_second, second, color=fs.INK_2, style="normal" if demo else "italic")
-    d_bottom = y_second - 2 * LINE - 0.22
+    d_bottom = y_second - LINE - 0.22
     _box(ax, xr, d_top, wr, d_top - d_bottom, dashed=True)
     r_mid, x_turn_r = r_top - r_h / 2, (xc + wc + xr) / 2
     _elbow(ax, [(xc + wc, r_mid), (x_turn_r, r_mid), (x_turn_r, f32_mid), (xr + 0.1, f32_mid)])
@@ -187,9 +188,9 @@ def build(out_dir: Path) -> list[Path]:
         "Study design. Left: the three training corpora and the pretraining corpus, with sampling rate, record "
         "duration and label; every SaMi-Trop record is positive and every PTB-XL record is "
         "assumed negative, so the source predicts the label. Center: all internal analyses run on patient-disjoint "
-        "folds of the training corpora and end in one registered model. Right: the hidden test cohorts "
-        "were never released; their published per-cohort scores and the organizer-scored runs of registered "
-        "models are the only external evidence"
+        "folds of the training corpora and end in SwissBeatsNet. Right: the hidden test cohorts "
+        "were never released; their published per-cohort scores and the two held-out evaluations "
+        "are the only external evidence"
         + ("." if demo else " (the second run's result is pending).") + " No metric values are shown.")
     paths.append(fs.write_caption(NAME, caption, out_dir=out_dir, sources=[
         "design constants only: sampling rates, durations and label types from the Challenge data description "

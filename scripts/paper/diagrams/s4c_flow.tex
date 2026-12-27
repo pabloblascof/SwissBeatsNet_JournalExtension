@@ -50,7 +50,7 @@
 
 % ---- start ----------------------------------------------------------------------------------
 \node[sbn box, sbn stage, anchor=north west, text width=14.7cm, minimum width=14.98cm, align=left] (start) at (0,0)
-  {\textbf{Start: in-domain pretraining}, the CinC recipe pretrained from random initialisation on each fold's
+  {\textbf{Start: SwissBeatsNet (in-domain only)}, the original recipe pretrained from random initialization on each fold's
    pool minus inner fold 3. \textbf{Goal}: the higher expected Challenge score. \textbf{Selection}: inner fold 3
    only, paired by fold and head seed.};
 % column headers
@@ -61,7 +61,7 @@
 \draw[sbn arrow] ($(start.south west)+(0.42,0)$) -- ($(topA)+(0.42,0)$);
 
 % ---- wave A ---------------------------------------------------------------------------------
-\wavehead{topA}{hA}{\textbf{Wave A}\quad{\color{sbnInkTwo}versus in-domain pretraining; primary ΔT3; Holm over
+\wavehead{topA}{hA}{\textbf{Wave A}\quad{\color{sbnInkTwo}versus SwissBeatsNet (in-domain only); primary ΔT3; Holm over
   \sbnn{wa-n}; tier 1 (claim) or tier 2 (container only)}}
 \cand{0}{H1}{head without PTB-XL negatives}{wa-h1}
 \cand{1}{H2}{head on CODE-15\% only}{wa-h2}
@@ -103,22 +103,22 @@
 
 % ---- author decision and wave D ------------------------------------------------------------
 \node[sbn box, sbn stage, anchor=north west, text width=14.7cm, minimum width=14.98cm, align=left] (dec) at (topDec)
-  {\textbf{Author decision}: stacking dropped for consistency with the CinC model. Of the single models, E1 was
-   wave A's tier-1 winner; it becomes the registered model.};
+  {\textbf{Author decision}: stacking dropped for consistency with the original SwissBeatsNet. Of the single models, E1 was
+   wave A's tier-1 winner; it becomes SwissBeatsNet.};
 \coordinate (topD) at ($(dec.south west)+(0,-0.36)$);
 \draw[sbn arrow] ($(dec.south west)+(0.42,0)$) -- ($(topD)+(0.42,0)$);
-\wavehead{topD}{hD}{\textbf{Wave D}\quad{\color{sbnInkTwo}versus the registered model; the rule of wave C; forward
+\wavehead{topD}{hD}{\textbf{Wave D}\quad{\color{sbnInkTwo}versus SwissBeatsNet; the rule of wave C; forward
   passes only}}
-\cand{0}{D1}{the registered model read at its epoch-30 checkpoint}{wd-d1}
+\cand{0}{D1}{SwissBeatsNet read at its epoch-30 checkpoint}{wd-d1}
 \waveframe{topD}{botD}
-\step[0.52]{botD}{topReg}{No pass: the registered model stays.}
+\step[0.52]{botD}{topReg}{No pass: SwissBeatsNet stays.}
 
 % ---- registered model ---------------------------------------------------------------------
 \node[sbn emph, anchor=north west, text width=14.6cm, minimum width=14.96cm, align=left, inner xsep=0.15cm] (reg) at (topReg)
-  {\hspace*{0.3cm}\textbf{Registered model} (candidate E1). Reporting folds (5 folds × 3 head seeds, confirmation
-   only): test-aligned composite \sbnn{conf-c-t3-d} \sbnn{conf-c-t3-ci} over in-domain pretraining,
+  {\hspace*{0.3cm}\textbf{SwissBeatsNet} (candidate E1). Reporting folds (5 folds × 3 head seeds, confirmation
+   only): test-aligned composite \sbnn{conf-c-t3-d} \sbnn{conf-c-t3-ci} over SwissBeatsNet (in-domain only),
    \sbnn{noline-c-t3-d} \sbnn{noline-c-t3-ci} without the 120\,Hz sub-chain (post hoc); \sbnn{conf-gd-t3-d}
-   \sbnn{conf-gd-t3-ci} against the CinC encoder (parity).};
+   \sbnn{conf-gd-t3-ci} against the original encoder (parity).};
 \sbnmark{Eone}{$(reg.north west)+(0.3,-0.24)$}
 
 % ---- legend ---------------------------------------------------------------------------------
@@ -127,6 +127,6 @@
   {\sbnoutpass{tier 1} passes, licenses a claim;\enspace \sbnouttiertwo{tier 2} adopted for the container
    only;\enspace \sbnoutveto{RBBB veto} pre-declared safeguard triggered;\enspace \sbnoutfail{guard} guard failed
    or rule not met. Gain: mean paired gain on inner fold 3 (T3 in waves A and B, T3m in C and D); folds: folds
-   with a positive gain; \sbninlinemark{Eone}\,the candidate that became the registered model.};
+   with a positive gain; \sbninlinemark{Eone}\,the candidate that became SwissBeatsNet.};
 \end{tikzpicture}
 \end{document}

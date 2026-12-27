@@ -80,9 +80,9 @@ def _panel_forest(ax, d: dict) -> None:
         if f[2] is not None:
             t.set_fontstyle("italic")
     ax.set_ylim(-0.6, n - 0.4)
-    ax.set_xlabel("Registered model minus comparator, TPR@5% (reporting folds)")
+    ax.set_xlabel("SwissBeatsNet minus comparator, TPR@5% (reporting folds)")
     fs.grid(ax, "x")
-    names = {"anchor": "minus the CinC encoder", "arm_c": "minus in-domain pretraining"}
+    names = {"anchor": "minus SwissBeatsNet (original)", "arm_c": "minus SwissBeatsNet (in-domain only)"}
     hs = [Line2D([], [], label=names[m], **fs.model_style(m).marker_kw(4.6)) for _, _, m in COMPARATORS]
     ax.legend(handles=hs, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.2)
 
@@ -101,8 +101,8 @@ def build(out_dir: Path | None = None) -> list[Path]:
     drawn = "; ".join(f"{FRAMES[i][1].replace(chr(10), ' ')} minus {fs.internal_style(m).label}: {fmt(c)}"
                       for (i, m), c in sorted(d.items()))
     caption = (
-        "Parity of the registered model on the reporting folds. Paired differences in TPR@5% (true-positive rate "
-        "among the 5% highest-scored records): registered model minus the CinC encoder (squares) and minus in-domain "
+        "Parity of SwissBeatsNet on the reporting folds. Paired differences in TPR@5% (true-positive rate "
+        "among the 5% highest-scored records): SwissBeatsNet minus SwissBeatsNet (original) (squares) and minus in-domain "
         f"pretraining (triangles); whiskers: {fs.INTERVALS['fold_t']}; italic: 120 Hz sub-chain removed from both "
         "classes (post hoc). Held-out values are in table 2.")
     sources = [

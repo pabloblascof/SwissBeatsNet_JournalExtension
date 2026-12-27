@@ -226,7 +226,7 @@ OWN_ENCODER_MODEL = re.compile(r"^own_(?P<arm>[a-z0-9]+)_")
 #: Row labels of the own-encoder arms (``name: own_<arm>_<objective>``).
 #: An arm not listed here is labelled by its run_id token.
 OWN_ENCODER_ARMS = {
-    "cpilot": "arm C pilot (fold-0 training pool)",
+    "cpilot": "in-domain-only pilot (fold-0 training pool)",
     "m": "arm M (MIMIC-IV-ECG)",
     "mc": "M to C pilot (arm M continued on fold 0's training pool)",
 }
@@ -267,7 +267,7 @@ JOURNAL_OBJECTIVE: tuple[str, float] = ("mse_align", 1.0)
 #: ``JOURNAL_NAME`` is the D-067 wording kept for the handoff generator; the paper's
 #: tables (D-092) label arm C as the in-domain comparison (:data:`ARM_C_NAME`).
 JOURNAL_NAME = "Arm C (provenance-clean, journal model)"
-ARM_C_NAME = "Arm C (in-domain pretraining)"
+ARM_C_NAME = "SwissBeatsNet (in-domain only)"  # names of the 2026-12-26 revision
 
 #: D-092: the registered single model ``model_v2c`` is **E1 alone** -- the MIMIC-IV-ECG-only MSE encoder
 #: continued on each fold's training pool (fold 0: the D-064 pilot encoder), read by the anchor's per-lead
@@ -276,8 +276,8 @@ ARM_C_NAME = "Arm C (in-domain pretraining)"
 #: (``own_mc_mse_e30_*``) and replay (``own_mc_replay25_*``) variants never match.
 REGISTERED_MODEL = re.compile(r"^own_mc_mse_per_lead_b1_f\d+_s0$")
 REGISTERED_OBJECTIVE: tuple[str, float] = ("mse_align", 1.0)
-REGISTERED_NAME = "E1 recipe (fold-wise encoders)"
-ANCHOR_NAME = "Anchor (CinC entry 2813, good_disco)"
+REGISTERED_NAME = "SwissBeatsNet"
+ANCHOR_NAME = "SwissBeatsNet (original)"
 
 #: S2.3 scalar rows: ``eval_set = S23_<probe>_<variant>`` with these metrics
 #: (``src/compass/representation.py``; ``auroc`` is the RBBB-decodability and
